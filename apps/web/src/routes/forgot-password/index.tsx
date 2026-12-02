@@ -20,7 +20,7 @@ import IconV1 from "@/assets/variant-1.svg?react";
 import { useMutation } from "@tanstack/react-query";
 import { forgotPasswordSchema } from "./-schema/schema";
 import { z } from "zod";
-import { apiClient } from "@/lib/api-client";
+import { apiClient, readJson, type ApiErrorBody } from "@/lib/api-client";
 import { BASE_URL } from "@/constants";
 import { ApiError } from "@/lib/ApiError";
 import { useState } from "react";
@@ -46,14 +46,14 @@ function ForgotPassword() {
             });
 
             if (!result.ok) {
-                const errorBody = await result.json();
+                const errorBody = await readJson<ApiErrorBody>(result);
                 throw new ApiError(
                     result.status,
-                    errorBody?.message ?? "Something went wrong.",
+                    errorBody.message ?? "Something went wrong.",
                 );
             }
 
-            return result.json();
+            return readJson<unknown>(result);
         },
         onSuccess: () => {
             setSubmitted(true);

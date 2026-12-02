@@ -1,5 +1,5 @@
 import { BASE_URL } from "@/constants";
-import { apiClient } from "@/lib/api-client";
+import { apiClient, readJson } from "@/lib/api-client";
 import type { INodeEdge } from "@/types/entities/INodeEdge";
 import type { ApiResponse } from "@/types/response/ApiResponse";
 
@@ -13,7 +13,7 @@ export async function createNodeEdge(
   if (!response.ok) {
     throw new Error("Failed to create Node Edge");
   }
-  return response.json();
+  return readJson<ApiResponse<INodeEdge>>(response);
 }
 
 export async function getNodeEdgesOfNote(
@@ -23,5 +23,5 @@ export async function getNodeEdgesOfNote(
   if (!response.ok) {
     throw new Error("Failed to fetch linked notes");
   }
-  return response.json();
+  return readJson<ApiResponse<INodeEdge[]>>(response);
 }

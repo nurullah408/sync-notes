@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import IconV1 from "@/assets/variant-1.svg?react";
 import { ApiError } from "@/lib/ApiError";
+import { readJson, type ApiErrorBody } from "@/lib/api-client";
 
 type ZFormValues = z.infer<typeof loginSchema>;
 
@@ -44,14 +45,14 @@ export function Login() {
             });
 
             if (!result.ok) {
-                const errorBody = await result.json();
+                const errorBody = await readJson<ApiErrorBody>(result);
                 throw new ApiError(
                     result.status,
-                    errorBody?.message ?? "Something went wrong.",
+                    errorBody.message ?? "Something went wrong.",
                 );
             }
 
-            return result.json();
+            return readJson<unknown>(result);
         },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["auth"] });

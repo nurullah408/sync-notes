@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Avatar, AvatarFallback } from "./ui/avatar";
 import { Separator } from "./ui/separator";
 
 interface IProfileProps {
@@ -25,7 +25,8 @@ export default function Profile({
 
   const data = useQuery(authQueryOptions);
 
-  const user = data?.data;
+  // authQueryOptions resolves to an ApiResponse envelope, not the user itself.
+  const user = data?.data?.data;
 
   const initials = user?.name?.split(' ').map((n:string) => n.charAt(0).toUpperCase()).join('');
 
@@ -55,7 +56,7 @@ export default function Profile({
       <PopoverTrigger asChild>
         <div className="rounded-lg">
           <Avatar>
-            <AvatarImage src={user?.image} />
+            {/* /auth/me returns no avatar image, so the fallback is the only state. */}
             <AvatarFallback className='text-black'>{initials ?? 'U'}</AvatarFallback>
           </Avatar>
         </div>

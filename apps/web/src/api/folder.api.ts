@@ -1,5 +1,5 @@
 import { BASE_URL } from "@/constants";
-import { apiClient } from "@/lib/api-client";
+import { apiClient, readJson } from "@/lib/api-client";
 import type { Folder } from "@/types/entities/Folder";
 import type { GetFolderParams } from "@/types/requests/folders";
 import type { ApiResponse } from "@/types/response/ApiResponse";
@@ -14,7 +14,7 @@ export async function createFolder(
   if (!response.ok) {
     throw new Error("Failed to create folder");
   }
-  return response.json();
+  return readJson<ApiResponse<Folder>>(response);
 }
 
 export async function getFolder({
@@ -24,7 +24,7 @@ export async function getFolder({
   if (!response.ok) {
     throw new Error("Failed to create folder");
   }
-  return response.json();
+  return readJson<ApiResponse<Folder>>(response);
 }
 
 export async function updateFolder(
@@ -37,7 +37,7 @@ export async function updateFolder(
   if (!response.ok) {
     throw new Error("Failed to update Folder");
   }
-  return response.json();
+  return readJson<ApiResponse<Folder>>(response);
 }
 
 export async function deleteFolder(id: string): Promise<ApiResponse<null>> {
@@ -47,5 +47,5 @@ export async function deleteFolder(id: string): Promise<ApiResponse<null>> {
   if (!response.ok) {
     throw new Error("Failed to delete folder");
   }
-  return response.json();
+  return readJson<ApiResponse<null>>(response);
 }

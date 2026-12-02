@@ -104,9 +104,11 @@ react-refresh presets. Consequences you will hit:
   promise). Async functions passed as arguments or returned values are still errors.
 - `only-throw-error` — the allowlist permits TanStack Router's thrown `Redirect`; nothing
   else may be thrown as control flow.
-- `no-unsafe-*` are **off**, deliberately: `Response.json()` is `any`, so they fire on every
-  API response. They come back once `src/lib/api-client.ts` is generic over the payload.
-  Don't add new `any` in the meantime; keep types on the `*.api.ts` boundary.
+- `no-unsafe-*` are enforced. Untyped data has exactly one entry point:
+  `readJson<T>(response)` in `src/lib/api-client.ts`. Every API module declares its shape
+  there (`readJson<ApiResponse<Note>>(response)`); don't read `response.json()` directly, and
+  don't widen the generic to `unknown` to dodge a mismatch — that means the declared type is
+  wrong.
 
 If a rule is wrong for this codebase, change it in `eslint.config.js` **with a comment
 saying why**. A per-line `// eslint-disable` will be rejected in review.

@@ -45,14 +45,6 @@ export default defineConfig([
         "error",
         { checksVoidReturn: { attributes: false } },
       ],
-      // Blocked on typing the API layer: `Response.json()` is `any`, so these
-      // fire on every response regardless of how the code is written. Turn
-      // them back on once `src/lib/api-client.ts` is generic.
-      "@typescript-eslint/no-unsafe-argument": "off",
-      "@typescript-eslint/no-unsafe-assignment": "off",
-      "@typescript-eslint/no-unsafe-call": "off",
-      "@typescript-eslint/no-unsafe-member-access": "off",
-      "@typescript-eslint/no-unsafe-return": "off",
     },
   },
 ]);

@@ -1,9 +1,11 @@
 import { BASE_URL } from "@/constants";
 
+export type ApiClientOptions = RequestInit & { skipRefresh?: boolean };
+
 export async function apiClient(
   url: string,
-  options: RequestInit & { skipRefresh?: boolean } = {},
-) {
+  options: ApiClientOptions = {},
+): Promise<Response> {
   const { skipRefresh, ...fetchOptions } = options;
   const defaultOptions = {
     ...fetchOptions,
@@ -35,4 +37,19 @@ export async function apiClient(
     }
   }
   return response;
+}
+
+/** Shape the API returns for a failed request. */
+export type ApiErrorBody = { message?: string };
+
+/**
+ * Reads a JSON body as `T`.
+ *
+ * This is the only place an untyped payload enters the app. The response shapes
+ * live in `src/types/response` and there is no runtime validation, so the
+ * generic argument is a promise the caller has to keep - keep it honest.
+ */
+export async function readJson<T>(response: Response): Promise<T> {
+  const payload: unknown = await response.json();
+  return payload as T;
 }

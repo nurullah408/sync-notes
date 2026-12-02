@@ -3,7 +3,7 @@ import { verifyEmailSchema } from "./-schema/schema";
 import * as z from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BASE_URL } from "@/constants";
-import { apiClient } from "@/lib/api-client";
+import { apiClient, readJson, type ApiErrorBody } from "@/lib/api-client";
 import { toast } from "sonner";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -61,10 +61,13 @@ function Index() {
             });
 
             if (!result.ok) {
-                const error = await result.json();
-                throw new ApiError(error, error?.message);
+                const error = await readJson<ApiErrorBody>(result);
+                throw new ApiError(
+                    result.status,
+                    error.message ?? "Verification failed.",
+                );
             }
-            return result.json();
+            return readJson<unknown>(result);
         },
         onSuccess: async () => {
             await router.invalidate();
@@ -92,7 +95,7 @@ function Index() {
                 body: JSON.stringify({ email: values }),
                 method: "POST",
             });
-            return result.json();
+            return readJson<unknown>(result);
         },
         onSuccess: () => {
             toast.success("OTP resent successfully.");

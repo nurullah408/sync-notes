@@ -3,6 +3,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { signupSchema } from "../-schema/schema";
 import { BASE_URL } from "@/constants";
 import { toast } from "sonner";
+import { readJson, type ApiErrorBody } from "@/lib/api-client";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Header } from "@/components/header";
@@ -47,11 +48,10 @@ export function Signup() {
             });
 
             if (!result.ok) {
-                const error = await result.json();
-                console.log(error);
-                throw new Error(error);
+                const errorBody = await readJson<ApiErrorBody>(result);
+                throw new Error(errorBody.message ?? "Sign up failed.");
             }
-            return result.json();
+            return readJson<unknown>(result);
         },
         onSuccess: async () => {
             await router.invalidate();

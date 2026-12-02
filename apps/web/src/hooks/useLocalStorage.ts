@@ -6,7 +6,13 @@ export function useLocalStorage<T>(
 ): [T, Dispatch<SetStateAction<T>>] {
     const [value, setValue] = useState<T>(() => {
         const storedValue = localStorage.getItem(key);
-        return storedValue ? JSON.parse(storedValue) : initialValue;
+        if (!storedValue) return initialValue;
+        try {
+            // Stored JSON is untyped; the caller owns `T`.
+            return JSON.parse(storedValue) as T;
+        } catch {
+            return initialValue;
+        }
     });
 
     useEffect(() => {
