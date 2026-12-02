@@ -1,75 +1,68 @@
 # SyncNotes Frontend
 
-## Syncing Process
+Vite + React 19 SPA: rich-text notes (Lexical), folders, and a sidebar tree.
 
-The sync engine uses a **change-record-based** protocol. Every local mutation (create, update, delete) is captured by a DBCore middleware at the IndexedDB layer and stored as a lightweight `ChangeRecord`. A background `SyncService` drains these records and sends them to the server. The server processes them and returns any downstream changes from other devices.
+## Stack
 
-```mermaid
-sequenceDiagram
-    participant Client
-    participant Dexie as Dexie (IndexedDB)
-    participant SS as SyncService
-    participant API as Backend
+| Concern | Choice |
+| --- | --- |
+| Build | Vite 6 + TypeScript (project references) |
+| Routing | TanStack Router, file-based (`src/routes`, `src/routeTree.gen.ts` is generated) |
+| Data | TanStack Query + thin `src/api/*.api.ts` functions |
+| UI state | zustand (`src/store/store.tsx`) — which modal is open, nothing server-owned |
+| Styling | Tailwind v4 + design tokens in `src/styles/tokens.css` |
+| Components | shadcn/Radix (`src/components/ui`, see `components.json`) |
+| Editor | Lexical (`src/lib/lexical`, theme in `src/lib/constants.ts`) |
 
-    %% ── Local mutation ──
-    Note over Client: user types in note title
-    Client->>Dexie: db.notes.update(id, { title: "new" })
-    Note over Dexie: DBCore middleware intercepts<br/>writes actual mutation + ChangeRecord
-    Dexie-->>SS: onChangeHandler() — local change detected
+## Commands
 
-    %% ── Sync scheduling ──
-    SS->>SS: scheduleSync() — debounce 2s
-    Note over SS: Also triggered by:<br/>• app mount<br/>• coming online<br/>• tab visible<br/>• 30s interval
-
-    %% ── Drain loop ──
-    loop until no unsent records
-        SS->>Dexie: changeRecords.where("synced").equals(false).limit(200)
-        Dexie-->>SS: [record1, record2, ...]
-
-        SS->>API: POST /notes/sync/changes<br/>{ changes, lastSyncedAt, cursor }
-        Note over API: $transaction — apply each ChangeRecord<br/>fetchDownstream (cursor-paginated)
-        API-->>SS: { processedChangeIds, folders, notes,<br/>hasMore, nextCursor, serverTime }
-
-        %% ── Apply results ──
-        SS->>Dexie: changeRecords.bulkDelete(processedChangeIds)
-        SS->>Dexie: skipChangeTracking() → bulkPut folders + notes
-        Note over SS,Dexie: skipChangeTracking prevents<br/>feedback loop of new ChangeRecords
-
-        %% ── Downstream pagination ──
-        opt hasMore
-            SS->>SS: fetch next page with cursor
-        end
-    end
-
-    SS->>SS: checkpoint serverTime → localStorage
-
-    %% ── UI updates ──
-    Dexie-->>Client: useLiveQuery detects changes → UI re-renders
+```sh
+pnpm install
+pnpm dev:web:local      # http://localhost:5173, reads apps/web/.env
+pnpm typecheck          # tsc -b --noEmit
+pnpm build              # tsc -b && vite build
+pnpm lint               # eslint .  (7 pre-existing errors, see AGENTS.md)
 ```
 
-### Key design decisions
+From the repo root the same scripts are `pnpm dev:web:local`, `pnpm build:web`, `pnpm typecheck`.
 
-| Layer | Choice | Why |
-|---|---|---|
-| Change capture | DBCore middleware | Runs outside transaction scope, no `NotFoundError` |
-| Payload format | Delta-only for updates | Title rename = 30 bytes, not 200 KB |
-| Sync trigger | Debounced 2s + interval 30s | Responsive without hammering the server |
-| Upstream batching | 200 records per request | Drains backlog without blocking |
-| Downstream pagination | Cursor-based server-side | Handles initial sync of thousands of notes |
-| Conflict handling | Last-write-wins (updatedAt) | Simple, predictable |
-| New device sync | Empty changes + epoch lastSyncedAt | Server returns full dataset |
-| Deletion | Soft-delete (isDeleted + deletedAt) | Undo support, audit trail |
-
-### Data flow summary
+## Layout
 
 ```
-Local mutation
-  → DBCore middleware captures delta
-  → ChangeRecord (synced=false) persisted to IndexedDB
-  → SyncService.scheduleSync() debounced 2s
-  → POST /notes/sync/changes
-  → Server processes changes + returns downstream
-  → Processed records deleted from IndexedDB
-  → Downstream entities bulkPut into local DB
-  → useLiveQuery triggers React re-render
+src/
+├─ routes/            file-based routes (-components, -hooks colocated per route)
+├─ components/        app components; components/ui is shadcn-generated
+├─ lib/
+│  ├─ lexical/        editor theme helpers, node utils, plugins
+│  ├─ api-client.ts   fetch wrapper + error normalisation
+│  └─ query-keys.ts   every TanStack Query key
+├─ api/               one module per resource (notes, folder, sidebar, nodeEdge)
+├─ store/             zustand UI store
+└─ styles/tokens.css  primitives → light → dark → @theme inline
 ```
+
+## Syncing
+
+Notes are saved by debounced autosave and persisted through the REST API; the API is the
+source of truth. There is no client-side database and no background sync engine — Dexie and
+the `ChangeRecord`-based sync pipeline described in earlier revisions of this file were
+removed.
+
+The planned replacement (explicit change log, cursor-based pull, soft deletes) is documented
+in [`docs/event-based-sync-plan.md`](docs/event-based-sync-plan.md). Treat that file as a
+proposal, not as a description of the current code.
+
+## Editor notes
+
+- Theme lives in `EDITOR_THEME` (`src/lib/constants.ts`); Lexical resolves `theme.<key>` at
+  runtime, so an invalid class or key fails silently.
+- Plugins in `src/lib/lexical/plugins/` are mounted in `src/components/lexical-editor.tsx`.
+- Overlays follow one rule set: never unmount a Radix root to close it, never add
+  `document`-level dismissal listeners, and let `modal` handle scroll locking.
+  See [`AGENTS.md`](AGENTS.md) and `.agents/skills/editor-plugin/SKILL.md`.
+
+## Docs
+
+- [`AGENTS.md`](AGENTS.md) — conventions, guardrails, verification steps
+- [`docs/TODO-note-links-backlinks-subpages.md`](docs/TODO-note-links-backlinks-subpages.md) — internal links / backlinks design
+- [`docs/event-based-sync-plan.md`](docs/event-based-sync-plan.md) — proposed sync redesign
