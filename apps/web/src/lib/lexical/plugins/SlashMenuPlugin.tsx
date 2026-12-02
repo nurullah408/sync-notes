@@ -182,7 +182,10 @@ export function SlashMenuPlugin() {
                     onSelect: () => {
                         editor.dispatchCommand(INSERT_TABLE_COMMAND, {
                             columns: String(3),
-                            includeHeaders: true,
+                            includeHeaders: {
+                                rows: true,
+                                columns: false,
+                            },
                             rows: String(3),
                         });
                     },
@@ -289,19 +292,8 @@ function SlashMenu({
 
     return createPortal(
         <div
-            className="bg-background text-sm shadow-lg max-w-45 min-w-45 p-1"
+            className="absolute z-50 overflow-auto border-2 rounded-xl border-accent bg-background text-sm shadow-lg max-w-45 max-h-45 p-1"
             style={{
-                position: "absolute",
-                zIndex: 50,
-                padding: "calc(var(--spacing) * 1)",
-                overflow: "auto",
-                fontSize: "var(--text-sm)",
-                maxWidth: "calc(var(--spacing) * 45)",
-                maxHeight: "calc(var(--spacing) * 45",
-                backgroundColor: "var(--background-color)",
-                borderColor: "var(--accent)",
-                borderWidth: "2px",
-                borderRadius: "8px",
                 top: coords.ready ? coords.top : 0,
                 left: coords.ready ? coords.left : 0,
                 opacity: coords.ready ? 1 : 0,

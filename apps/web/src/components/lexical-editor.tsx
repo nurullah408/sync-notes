@@ -26,6 +26,7 @@ import {
 
 import type { EditorState } from "lexical";
 import { EDITOR_THEME, INITIALIZE_EDITOR_TAG } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 import { useRef, useState, type MouseEvent } from "react";
 import { FloatingToolbarPlugin } from "@/lib/lexical/plugins/FloatingBarPlugin";
 import { InitializePlugin } from "@/lib/lexical/plugins/InitializePlugin";
@@ -103,7 +104,9 @@ export function Editor({
                     contentEditable={
                         <ContentEditable
                             ref={contentEditableRef}
-                            className={className}
+                            // Editor body typography lives in the theme tokens
+                            // (`--text-editor`), not in each caller's className.
+                            className={cn("text-editor", className)}
                         />
                     }
                     placeholder={
@@ -140,7 +143,7 @@ export function Editor({
                     transformers={CUSTOM_MARKDOWN_TRANSFORMERS}
                 />
                 <SlashMenuPlugin />
-                <TablePlugin />
+                <TablePlugin hasHorizontalScroll />
                 <TableActionButtonsPlugin />
                 {anchorElement && (
                     <DraggableBlocksPlugin anchorElement={anchorElement} />
