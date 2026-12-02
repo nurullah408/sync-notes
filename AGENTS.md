@@ -28,8 +28,8 @@ pnpm workspace (pnpm 11.24, pinned via `devEngines`). Two apps, two packages:
 | `pnpm build:web` | `tsc -b && vite build` |
 | `pnpm build:api` | `nest build` |
 | `pnpm --filter @sync-notes/web lint` | `eslint .` — must be clean (no errors, no warnings) |
-| `pnpm --filter @sync-notes/api lint` | **red at baseline** (≈194 problems, mostly `prettier/prettier` and one `Parsing error` for `test/app.e2e-spec.ts`). Don't run `pnpm -r lint`; it fails on the api. |
-| `pnpm --filter @sync-notes/api test` | Jest (api only) |
+| `pnpm --filter @sync-notes/api lint` | `eslint ... --fix` — must be clean; `pnpm lint` at the root runs both |
+| `pnpm --filter @sync-notes/api test` | Jest. **Currently fails pre-existing** (10/12 suites): class-validator ships ESM and the Jest setup requires CJS. Unrelated to app code. |
 
 `pnpm test` at the root is a stub that exits 1. `packages/*` have no build or test scripts.
 
@@ -64,7 +64,9 @@ Both apps compile with `strict` and more. Expect these to bite:
 - `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`.
 
 `apps/web` additionally uses type-aware linting (`recommendedTypeChecked`), so
-`no-floating-promises` and `no-misused-promises` are enforced. See `apps/web/AGENTS.md`.
+`no-floating-promises`, `no-misused-promises` and the `no-unsafe-*` family are enforced.
+Untyped data enters the app through exactly one function, `readJson<T>()` in
+`src/lib/api-client.ts`. See `apps/web/AGENTS.md`.
 
 ## Guardrails
 

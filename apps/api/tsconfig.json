@@ -24,6 +24,6 @@
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/**/*", "generated/**/*"],
+  "include": ["src/**/*", "test/**/*", "generated/**/*"],
   "exclude": ["node_modules"]
 }

@@ -11,7 +11,6 @@ import type { Response } from 'express';
 describe('AuthService', () => {
   let service: AuthService;
   let prisma: Prisma;
-  let mailService: MailService;
 
   const mockPrismaService = {
     user: {
@@ -51,7 +50,6 @@ describe('AuthService', () => {
 
     service = module.get<AuthService>(AuthService);
     prisma = module.get<Prisma>(Prisma);
-    mailService = module.get<MailService>(MailService);
     jest.clearAllMocks();
   });
 

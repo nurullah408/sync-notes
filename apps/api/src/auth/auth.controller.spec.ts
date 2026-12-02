@@ -13,7 +13,14 @@ describe('AuthController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
-      providers: [AuthService, Prisma, JwtStrategy, JwtRefreshStrategy, ConfigService, JwtService],
+      providers: [
+        AuthService,
+        Prisma,
+        JwtStrategy,
+        JwtRefreshStrategy,
+        ConfigService,
+        JwtService,
+      ],
     }).compile();
 
     controller = module.get<AuthController>(AuthController);
