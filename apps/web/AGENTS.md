@@ -85,7 +85,7 @@ debounced with `useDebouncedCallback`; don't add un-debounced writes per keystro
 ```sh
 pnpm --filter @sync-notes/web typecheck   # tsc -b --noEmit, must be clean
 pnpm --filter @sync-notes/web build       # also validates Tailwind class output
-pnpm --filter @sync-notes/web lint        # 7 pre-existing errors: don't add new ones
+pnpm --filter @sync-notes/web lint        # must be clean; no warnings either
 ```
 
 ## Gotchas

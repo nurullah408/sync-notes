@@ -24,31 +24,35 @@ export function generatePoints(
 
 export function showRetryCountdownToast(
     initialSeconds = 30,
-    errorMessage = "",
+    errorMessage = "Something went wrong.",
 ) {
     const toastId = "retry-toast-id";
-    const remainingSeconds = initialSeconds;
+    let remaining = initialSeconds;
 
-    toast.error(errorMessage ?? "Something went wrong.", {
-        id: toastId,
-        description: `Trying again in ${remainingSeconds}`,
-        duration: initialSeconds * 1000,
-    });
+    const show = () => {
+        toast.error(errorMessage, {
+            id: toastId,
+            description: `Retrying in ${remaining}s`,
+            // Each tick replaces the previous toast, so let it expire just
+            // after the next tick instead of for the whole remaining time.
+            duration: 1000,
+        });
+    };
+
+    show();
 
     const interval = setInterval(() => {
-        let remaining = -1;
+        remaining -= 1;
 
         if (remaining <= 0) {
             clearInterval(interval);
             toast.dismiss(toastId);
+            return;
         }
 
-        toast.error(errorMessage ?? "Something went wrong", {
-            id: toastId,
-            description: `Trying again in ${remaining}s`,
-            duration: remaining * 1000,
-        });
+        show();
     }, 1000);
+
     return () => {
         clearInterval(interval);
         toast.dismiss(toastId);

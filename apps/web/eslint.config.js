@@ -20,6 +20,12 @@ export default defineConfig([
     },
     rules: {
       "react-refresh/only-export-components": "off",
+      // Destructuring a key out only to omit it (`const { id: _id, ...patch } = v`)
+      // is intentional; the rule option exists for exactly this pattern.
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { ignoreRestSiblings: true },
+      ],
     },
   },
 ]);

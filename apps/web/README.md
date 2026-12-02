@@ -21,7 +21,7 @@ pnpm install
 pnpm dev:web:local      # http://localhost:5173, reads apps/web/.env
 pnpm typecheck          # tsc -b --noEmit
 pnpm build              # tsc -b && vite build
-pnpm lint               # eslint .  (7 pre-existing errors, see AGENTS.md)
+pnpm lint               # eslint .  (must be clean)
 ```
 
 From the repo root the same scripts are `pnpm dev:web:local`, `pnpm build:web`, `pnpm typecheck`.

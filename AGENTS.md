@@ -27,13 +27,14 @@ pnpm workspace (pnpm 11.24, pinned via `devEngines`). Two apps, two packages:
 | `pnpm typecheck` | `tsc -b --noEmit` for `apps/web` — the fast gate |
 | `pnpm build:web` | `tsc -b && vite build` |
 | `pnpm build:api` | `nest build` |
-| `pnpm --filter @sync-notes/web lint` | Runs, but **red at baseline**: 7 errors + 1 warning in `useNoteMutation.ts`, `useSidebarMutations.ts`, `types/entities/Note.ts` and one hook dep warning. Don't fix pre-existing ones unless asked. |
+| `pnpm --filter @sync-notes/web lint` | `eslint .` — must be clean (no errors, no warnings) |
 | `pnpm --filter @sync-notes/api test` | Jest (api only) |
 
 `pnpm test` at the root is a stub that exits 1. `packages/*` have no build or test scripts.
 
-**Before committing:** `pnpm typecheck`. Add `pnpm build:web` when you touched CSS or
-Tailwind class names — unknown utilities are dropped silently at build time.
+**Before committing:** `pnpm typecheck` and `pnpm --filter @sync-notes/web lint`. Add
+`pnpm build:web` when you touched CSS or Tailwind class names — unknown utilities are
+dropped silently at build time.
 
 ## Conventions
 

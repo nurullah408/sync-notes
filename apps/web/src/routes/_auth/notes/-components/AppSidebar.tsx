@@ -108,7 +108,7 @@ export function AppSidebar() {
             return;
         } else {
             await deleteFolderMutation.mutateAsync(itemId);
-            let noteId = location.pathname.split("/").reverse()[0];
+            const noteId = location.pathname.split("/").reverse()[0];
             const inFolder = notes.find(
                 (n) => n.id === noteId && n.folderId === itemId,
             );
@@ -137,7 +137,7 @@ export function AppSidebar() {
         if (isLoading || !data) return [];
         const { notes, folders } = data.data;
         return buildFlatList(notes, folders, collapsedFolders);
-    }, [data, collapsedFolders]);
+    }, [data, collapsedFolders, isLoading]);
 
     return (
         <Sidebar>

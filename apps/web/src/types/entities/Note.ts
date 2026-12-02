@@ -7,4 +7,4 @@ export interface Note extends Entity {
   searchContent: string;
 }
 
-export interface NoteMeta extends Omit<Note, "content" | "searchContent"> {}
+export type NoteMeta = Omit<Note, "content" | "searchContent">;

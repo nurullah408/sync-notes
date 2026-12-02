@@ -48,15 +48,6 @@ export function escapeRegExp(str: string): string {
     return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-export function sameFormats(
-    a: typeof DEFAULT_FORMATS,
-    b: typeof DEFAULT_FORMATS,
-) {
-    return (Object.keys(a) as (keyof typeof DEFAULT_FORMATS)[]).every(
-        (k) => a[k] === b[k],
-    );
-}
-
 export function readFormats(editorState: EditorState) {
     return editorState.read(() => {
         const selection = $getSelection();
