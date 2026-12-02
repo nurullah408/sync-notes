@@ -6,6 +6,7 @@
     "scripts": {
         "dev": "vite",
         "dev:prod": "vite --mode prod",
+    "typecheck": "tsc -b --noEmit",
         "build": "tsc -b && vite build",
         "build:prod": "tsc -b && vite build --mode prod",
         "lint": "eslint .",
