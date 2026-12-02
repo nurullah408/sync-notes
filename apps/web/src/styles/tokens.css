@@ -171,6 +171,13 @@
     --warning: var(--color-warning-500);
     --dot-grid: oklch(0.8 0 0);
 
+    /* Syntax highlighting in code blocks (Lexical codeHighlight theme) */
+    --chart-1: oklch(0.52 0.22 268); /* cobalt — keywords, builtins, selectors */
+    --chart-2: oklch(0.55 0.13 175); /* teal — strings, numbers, chars */
+    --chart-3: oklch(0.52 0.2 305); /* violet — classes */
+    --chart-4: oklch(0.6 0.14 65); /* ochre — regex */
+    --chart-5: oklch(0.55 0.2 350); /* rose — variables */
+
     /* Notes and editor */
     --note-card-hover: var(--color-neutral-50);
     --note-card-selected: var(--color-brand-50);
@@ -227,6 +234,12 @@
     --warning: oklch(0.82 0.14 75);
     --dot-grid: oklch(0.4 0 0);
 
+    --chart-1: oklch(0.72 0.16 268);
+    --chart-2: oklch(0.75 0.12 175);
+    --chart-3: oklch(0.72 0.16 305);
+    --chart-4: oklch(0.8 0.14 75);
+    --chart-5: oklch(0.72 0.16 350);
+
     --note-card-hover: var(--color-neutral-900);
     --note-card-selected: oklch(0.3 0.09 268 / 0.4);
     --editor-code-bg: var(--color-neutral-800);
@@ -278,6 +291,12 @@
     --color-success: var(--success);
     --color-warning: var(--warning);
     --color-dot-grid: var(--dot-grid);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
 
     --color-note-card-hover: var(--note-card-hover);
     --color-note-card-selected: var(--note-card-selected);

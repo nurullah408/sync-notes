@@ -63,8 +63,14 @@ export const EDITOR_THEME = {
         strikethrough: "line-through",
         underlineStrikethrough: "underline line-through",
         code: "bg-muted px-1.5 py-0.5 rounded-sm font-mono text-sm text-foreground",
-        subscript: "align-sub text-xs",
-        superscript: "align-super text-xs",
+        // Raised/dropped with a transform, not `vertical-align`: `super`/`sub`
+        // offsets differ per browser and inflate the line box, which clipped the
+        // glyph against the container edge. `inline-block` + `leading-none` keeps
+        // the box short so the shift stays inside the line box.
+        subscript:
+            "inline-block align-baseline translate-y-[0.25em] text-[0.75em] leading-none",
+        superscript:
+            "inline-block align-baseline -translate-y-[0.35em] text-[0.75em] leading-none",
         highlight: "bg-warning/30 rounded-xs px-0.5",
         capitalize: "capitalize",
         lowercase: "lowercase",
@@ -126,19 +132,17 @@ export const EDITOR_THEME = {
     characterLimit: "bg-destructive/20",
 
     // Tables
-    table: "my-4 w-max max-w-full border-collapse overflow-x-auto",
+    // The `<table>` itself cannot scroll (`overflow` does not apply to table
+    // boxes); horizontal scrolling belongs to the wrapper rendered by
+    // TablePlugin when `hasHorizontalScroll` is enabled.
+    table: "my-4 w-max border-collapse",
     tableRow: "",
     tableCell:
         "relative min-w-[75px] border border-border px-3 py-2 align-top outline-none text-foreground",
     tableCellHeader: "bg-muted font-semibold text-left",
     tableCellSelected: "bg-brand-soft",
     tableSelection: "bg-brand-soft/40",
-    tableCellResizer:
-        "absolute right-0 top-0 h-full w-1 cursor-col-resize bg-transparent hover:bg-brand",
-    tableAddColumns:
-        "absolute top-0 h-full w-4 -mr-2 rounded-sm bg-muted hover:bg-accent cursor-pointer",
-    tableAddRows:
-        "absolute left-0 w-full h-4 -mb-2 rounded-sm bg-muted hover:bg-accent cursor-pointer",
+    tableScrollableWrapper: "overflow-x-auto mb-5 no-scrollbar",
 } satisfies EditorThemeClasses;
 
 // Text Format default state

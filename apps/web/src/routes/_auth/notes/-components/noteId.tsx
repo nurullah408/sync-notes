@@ -112,7 +112,10 @@ export function Note() {
                 </h3>
                 <div className="h-[80%] rounded-lg overflow-y-auto overflow-x-hidden">
                     <Editor
-                        className="px-8 w-full focus:outline-none overflow-hidden"
+                        // No `overflow-hidden` here: it clipped the ink of raised
+                        // inline content (superscript) against the root's top edge.
+                        // Both axes are already clipped by this wrapper.
+                        className="px-8 w-full focus:outline-none"
                         placeholderClassName="absolute top-0 left-8 text-gray-400"
                         initialContent={content}
                         onChange={onEditorChange}

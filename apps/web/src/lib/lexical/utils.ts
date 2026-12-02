@@ -152,3 +152,25 @@ export function transformBlock(
         },
     );
 }
+
+export type Expansion = {
+    top?: number;
+    right?: number;
+    bottom?: number;
+    left?: number;
+};
+
+export function isPointerInExpandedRect(
+    rect: DOMRect | Pick<DOMRect, "top" | "right" | "bottom" | "left">,
+    x: number,
+    y: number,
+    expansion: Expansion = {},
+) {
+    const { top = 0, right = 0, bottom = 0, left = 0 } = expansion;
+    return (
+        x >= rect.left - left &&
+        x <= rect.right + right &&
+        y >= rect.top - top &&
+        y <= rect.bottom + bottom
+    );
+}
