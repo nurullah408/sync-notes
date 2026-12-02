@@ -9,7 +9,7 @@
         "dev:web:prod": "pnpm --filter @sync-notes/web dev:prod",
         "dev:api:local": "pnpm --filter @sync-notes/api start:dev:local",
         "dev:api:prod": "pnpm --filter @sync-notes/api start:dev:prod",
-    "typecheck": "pnpm --filter @sync-notes/web typecheck",
+    "typecheck": "pnpm --filter @sync-notes/web --filter @sync-notes/api typecheck",
         "build:api": "pnpm --filter @sync-notes/api build",
         "build:web": "pnpm --filter @sync-notes/web build",
         "preview:web": "pnpm --filter @sync-notes/web preview",

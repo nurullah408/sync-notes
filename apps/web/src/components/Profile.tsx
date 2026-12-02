@@ -27,7 +27,7 @@ export default function Profile({
 
   const user = data?.data;
 
-  const initials = user?.name?.split(' ').map((n:string) => n[0].toUpperCase()).join('');
+  const initials = user?.name?.split(' ').map((n:string) => n.charAt(0).toUpperCase()).join('');
 
   const handleLogout = async () => {
     try {
@@ -39,11 +39,11 @@ export default function Profile({
       console.error(error);
     }
     queryClient.clear();
-    navigate({ to: "/login" });
+    await navigate({ to: "/login" });
   }
 
   const onClickSettings = () => {
-    navigate({
+    void navigate({
       to: "/notes",
     })
   }

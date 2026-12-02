@@ -19,7 +19,7 @@ Vite + React 19 SPA: rich-text notes (Lexical), folders, and a sidebar tree.
 ```sh
 pnpm install
 pnpm dev:web:local      # http://localhost:5173, reads apps/web/.env
-pnpm typecheck          # tsc -b --noEmit
+pnpm typecheck          # tsc --noEmit for apps/web and apps/api
 pnpm build              # tsc -b && vite build
 pnpm lint               # eslint .  (must be clean)
 ```

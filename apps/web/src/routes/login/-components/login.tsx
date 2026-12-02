@@ -65,7 +65,7 @@ export function Login() {
         onError: (error) => {
             if (error instanceof ApiError && error.statusCode === 403) {
                 const email = form.getValues("email");
-                router.navigate({
+                void router.navigate({
                     to: "/verify-email",
                     search: { email },
                 });

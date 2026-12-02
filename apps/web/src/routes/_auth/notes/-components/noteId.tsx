@@ -28,7 +28,7 @@ export function Note() {
 
     const note = data?.data;
 
-    const updateNoteTitle = useDebouncedCallback(async (title: string) => {
+    const updateNoteTitle = useDebouncedCallback((title: string) => {
         updateNoteMutation.mutate({
             id: params.noteId,
             title,
@@ -37,7 +37,7 @@ export function Note() {
     }, 500);
 
     const updateNoteContent = useDebouncedCallback(
-        async (editorState: EditorState) => {
+        (editorState: EditorState) => {
             const { json, textContent } = editorState.read(() => {
                 const root = $getRoot();
                 const json = root.isEmpty()
@@ -51,7 +51,7 @@ export function Note() {
                 content: json,
                 searchContent: textContent,
                 updatedAt: new Date().toISOString(),
-            } as Note);
+            });
         },
         500,
     );

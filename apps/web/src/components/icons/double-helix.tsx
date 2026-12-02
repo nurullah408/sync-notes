@@ -32,14 +32,17 @@ export function DoubleHelix() {
   );
 
   function generatePath(points: Point[]): string {
-    if (points.length < 2) return "";
+    const [first, second] = points;
+    if (!first || !second) return "";
 
-    let d = `M ${points[0].x} ${points[0].y} `;
+    let d = `M ${first.x} ${first.y} `;
 
-    d += `C ${points[0].x},${points[0].y} ${points[1].x},${points[1].y} ${points[1].x},${points[1].y} `;
+    d += `C ${first.x},${first.y} ${second.x},${second.y} ${second.x},${second.y} `;
 
     for (let i = 2; i < points.length; i++) {
-      d += `S ${points[i].x},${points[i].y} ${points[i].x},${points[i].y} `;
+      const point = points[i];
+      if (!point) continue;
+      d += `S ${point.x},${point.y} ${point.x},${point.y} `;
     }
 
     return d;
@@ -58,7 +61,9 @@ export function DoubleHelix() {
       let rightD = "";
 
       for (let i = 0; i < STRAND_LENGTH; i++) {
-        const { y, angle } = pointsMetaData[i];
+        const meta = pointsMetaData[i];
+        if (!meta) continue;
+        const { y, angle } = meta;
         const lx = CENTER + Math.sin(angle + 0 + offset) * AMPLITUDE;
         const rx = CENTER + Math.sin(angle + PHASE_DIFF + offset) * AMPLITUDE;
 
@@ -82,7 +87,8 @@ export function DoubleHelix() {
           const x2 =
             CENTER +
             Math.sin(rungIdx * FREQUENCY + PHASE_DIFF + offset) * AMPLITUDE;
-          const line = lines[i] as SVGLineElement;
+          const line = lines[i];
+          if (!line) continue;
           line.setAttribute("x1", x1.toString());
           line.setAttribute("x2", x2.toString());
 

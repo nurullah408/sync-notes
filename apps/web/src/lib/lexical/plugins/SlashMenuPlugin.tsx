@@ -306,7 +306,7 @@ function SlashMenu({
                     return (
                         <li
                             key={option.key}
-                            ref={option.setRefElement}
+                            ref={(el) => option.setRefElement(el)}
                             role="option"
                             aria-selected={isSelected}
                             onMouseEnter={() => setHighlightedIndex(index)}

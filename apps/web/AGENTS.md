@@ -88,6 +88,29 @@ pnpm --filter @sync-notes/web build       # also validates Tailwind class output
 pnpm --filter @sync-notes/web lint        # must be clean; no warnings either
 ```
 
+## Rules the toolchain enforces
+
+`tsconfig.app.json` runs `strict` plus `noUncheckedIndexedAccess`,
+`exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `noImplicitOverride`,
+`noImplicitReturns`, `noUnusedLocals/Parameters`, `noFallthroughCasesInSwitch`,
+`allowUnreachableCode: false`, `allowUnusedLabels: false`.
+
+`eslint.config.js` runs `recommendedTypeChecked` (type-aware) plus the react-hooks and
+react-refresh presets. Consequences you will hit:
+
+- `no-floating-promises` — `navigate()`, `mutateAsync()` and friends return promises.
+  `await` them inside async functions, or prefix with `void` in a sync handler.
+- `no-misused-promises` — only *attributes* are relaxed (React ignores the returned
+  promise). Async functions passed as arguments or returned values are still errors.
+- `only-throw-error` — the allowlist permits TanStack Router's thrown `Redirect`; nothing
+  else may be thrown as control flow.
+- `no-unsafe-*` are **off**, deliberately: `Response.json()` is `any`, so they fire on every
+  API response. They come back once `src/lib/api-client.ts` is generic over the payload.
+  Don't add new `any` in the meantime; keep types on the `*.api.ts` boundary.
+
+If a rule is wrong for this codebase, change it in `eslint.config.js` **with a comment
+saying why**. A per-line `// eslint-disable` will be rejected in review.
+
 ## Gotchas
 
 - `tsconfig.app.json` uses `lib: ["ES2023", "DOM", "DOM.Iterable"]`. `DOM.Iterable` is

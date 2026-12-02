@@ -55,7 +55,7 @@ function ForgotPassword() {
 
             return result.json();
         },
-        onSuccess: async () => {
+        onSuccess: () => {
             setSubmitted(true);
         },
         onError: () => {
@@ -70,7 +70,7 @@ function ForgotPassword() {
         },
     });
 
-    const onSubmit = async (data: ZFormValues) => {
+    const onSubmit = (data: ZFormValues) => {
         mutate(data);
     };
 
