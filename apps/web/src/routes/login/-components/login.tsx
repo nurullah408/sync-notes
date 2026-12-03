@@ -91,7 +91,7 @@ export function Login() {
     return (
         <div className="h-full w-full flex flex-col">
             <Header className={"px-4 py-4 border border-b justify-between"}>
-                <div className="text-white size-10">
+                <div className="text-brand size-10">
                     <Link to="/">
                         <IconV1 className="w-full h-full" />
                     </Link>
