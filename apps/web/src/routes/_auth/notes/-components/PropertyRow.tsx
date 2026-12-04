@@ -33,7 +33,7 @@ import {
     Shapes,
     Trash2,
 } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { EditProperties } from "../-hooks/useNoteProperties";
 import { PropertyValueEditor } from "./PropertyValueEditor";
 
@@ -89,13 +89,19 @@ type PropertyNameInputProps = {
     edit: EditProperties;
 };
 
-/** Saves valid names as you type; an empty or duplicate name reverts on blur. */
+/**
+ * Saves valid names as you type. An empty or duplicate name reverts on blur to
+ * the name from when editing started: typing toward a duplicate saves its
+ * prefixes ("summar" on the way to "summary"), so the current name may be one
+ * the user never meant.
+ */
 function PropertyNameInput({
     property,
     properties,
     edit,
 }: PropertyNameInputProps) {
     const [draft, setDraft] = useState(property.name);
+    const nameOnFocus = useRef(property.name);
     const errorId = useId();
 
     const isTaken = (name: string) =>
@@ -121,8 +127,19 @@ function PropertyNameInput({
                         );
                     }
                 }}
+                onFocus={() => {
+                    nameOnFocus.current = property.name;
+                }}
                 onBlur={() => {
-                    if (!draft.trim() || isDuplicate) setDraft(property.name);
+                    if (draft.trim() && !isDuplicate) return;
+                    const original = nameOnFocus.current;
+                    setDraft(original);
+                    if (property.name !== original) {
+                        edit(
+                            (ps) => renameProperty(ps, property.id, original),
+                            "immediate",
+                        );
+                    }
                 }}
                 maxLength={PROPERTY_LIMITS.nameLength}
                 aria-label="Property name"
