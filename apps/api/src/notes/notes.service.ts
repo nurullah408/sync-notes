@@ -7,15 +7,19 @@ import { CreateNoteDto } from './dto/create-note.dto';
 import { UpdateNoteDto } from './dto/update-note.dto';
 import { Prisma } from '../prisma/prisma.service';
 import { SearchNoteResult } from '@/types';
+import { toPropertiesJson } from './utils/properties-json';
 
 @Injectable()
 export class NotesService {
   constructor(private prisma: Prisma) {}
 
   async create(userId: number, createNoteDto: CreateNoteDto) {
+    const { properties, ...fields } = createNoteDto;
     const note = await this.prisma.note.create({
       data: {
-        ...createNoteDto,
+        ...fields,
+        // Absent → the column default ("[]").
+        ...(properties ? { properties: toPropertiesJson(properties) } : {}),
         userId,
       },
     });
@@ -53,13 +57,16 @@ export class NotesService {
   }
 
   async update(userId: number, id: string, updateNoteDto: UpdateNoteDto) {
+    // The route param identifies the note; a body `id` must never rewrite it.
+    const { id: _bodyId, properties, ...fields } = updateNoteDto;
     const updated = await this.prisma.note.update({
       where: {
         id,
         userId,
       },
       data: {
-        ...updateNoteDto,
+        ...fields,
+        ...(properties ? { properties: toPropertiesJson(properties) } : {}),
         version: { increment: 1 },
       },
     });

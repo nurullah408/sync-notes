@@ -39,6 +39,13 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-unsafe-argument': 'error',
+      // `const { id: _id, ...fields } = dto` is how we omit a key before
+      // spreading a DTO into Prisma `data` (e.g. a body `id` must never rewrite
+      // the primary key). The omitted binding is intentionally unused.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { ignoreRestSiblings: true },
+      ],
       "prettier/prettier": ["error", { endOfLine: "auto" }],
     },
   },
