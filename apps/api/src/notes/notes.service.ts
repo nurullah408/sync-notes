@@ -56,6 +56,8 @@ export class NotesService {
     return note;
   }
 
+  // A missing or other user's note makes Prisma throw P2025, which
+  // PrismaExceptionFilter turns into a 404.
   async update(userId: number, id: string, updateNoteDto: UpdateNoteDto) {
     // The route param identifies the note; a body `id` must never rewrite it.
     const { id: _bodyId, properties, ...fields } = updateNoteDto;
@@ -71,10 +73,6 @@ export class NotesService {
       },
     });
 
-    if (!updated) {
-      throw new NotFoundException(`Note with ${id} not found`);
-    }
-
     return updated;
   }
 
@@ -89,10 +87,6 @@ export class NotesService {
         deletedAt: new Date().toISOString(),
       },
     });
-
-    if (!deleted) {
-      throw new NotFoundException(`Note not found or not authorized`);
-    }
 
     return deleted;
   }

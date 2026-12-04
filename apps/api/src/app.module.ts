@@ -3,9 +3,10 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { Prisma } from './prisma/prisma.service';
+import { PrismaExceptionFilter } from './prisma/prisma-exception.filter';
 import { NotesModule } from './notes/notes.module';
 import { AuthModule } from './auth/auth.module';
-import { APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { TransformResponseInterceptor } from './interceptors/transformResponse.interceptor';
 import { FoldersModule } from './folders/folders.module';
 import { MailModule } from './mail/mail.module';
@@ -29,6 +30,10 @@ import { SidebarModule } from './sidebar/sidebar.module';
     {
       provide: APP_INTERCEPTOR,
       useClass: TransformResponseInterceptor,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: PrismaExceptionFilter,
     },
   ],
 })
