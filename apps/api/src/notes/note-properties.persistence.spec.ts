@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { plainToInstance } from 'class-transformer';
 import { randomUUID } from 'node:crypto';
@@ -107,6 +108,8 @@ describe('SyncService.processSyncChanges with note properties', () => {
   beforeEach(async () => {
     prisma = makePrisma();
     service = await moduleWith(SyncService, prisma);
+    // Rejected records are logged by design; keep the test output clean.
+    jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
   });
 
   const sync = (payload: Record<string, unknown>) =>

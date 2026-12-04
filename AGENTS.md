@@ -40,14 +40,14 @@ pnpm workspace (pnpm 11.24, pinned via `devEngines`). Two apps, two packages:
 | `pnpm --filter @sync-notes/api lint` | `eslint ... --fix` — must be clean; `pnpm lint` at the root runs both |
 | `pnpm --filter @sync-notes/shared test` | Vitest for `packages/shared`: value rules, edit helpers, and a fast-check property test that random edit sequences keep every property valid |
 | `pnpm --filter @sync-notes/web test` | Vitest + jsdom + Testing Library (`vitest.config.ts`, setup in `src/test/setup.ts`). How to write one: `apps/web/AGENTS.md` → Testing |
-| `pnpm --filter @sync-notes/api test` | Jest, run under `node --experimental-vm-modules` because `@nestjs/mapped-types` and class-validator ship ESM (plain `jest` cannot load them). Note properties: `notes/dto/note-property.dto.spec.ts` (through the real `ValidationPipe`) and `notes/note-properties.persistence.spec.ts`. **9 older suites fail pre-existing** on stale mocks/providers, unrelated to properties |
+| `pnpm --filter @sync-notes/api test` | Jest, run under `node --experimental-vm-modules` because `@nestjs/mapped-types` and class-validator ship ESM (plain `jest` cannot load them). Note properties: `notes/dto/note-property.dto.spec.ts` (through the real `ValidationPipe`) and `notes/note-properties.persistence.spec.ts`. |
 
-`pnpm test` at the root is a stub that exits 1. Only `packages/shared` has a build and
-tests; `packages/lexical` has neither. Code in `packages/shared` must compile under `apps/web`'s
+`pnpm test` at the root runs every package's tests (shared, web, api); all must pass.
+Only `packages/shared` has a build; `packages/lexical` has no build or tests. Code in `packages/shared` must compile under `apps/web`'s
 strict tsconfig (both apps type-check its `src/` directly) and must not depend on
 class-validator, Prisma or React.
 
-**Before committing:** `pnpm typecheck` and `pnpm --filter @sync-notes/web lint`. Add
+**Before committing:** `pnpm typecheck`, `pnpm --filter @sync-notes/web lint` and `pnpm test`. Add
 `pnpm build:web` when you touched CSS or Tailwind class names — unknown utilities are
 dropped silently at build time.
 

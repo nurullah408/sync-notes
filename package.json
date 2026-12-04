@@ -17,7 +17,7 @@
         "preview:web": "pnpm --filter @sync-notes/web preview",
         "build": "pnpm -r build",
         "lint": "pnpm -r lint",
-        "test": "echo \"Error: no test specified\" && exit 1"
+        "test": "pnpm -r --if-present test"
     },
     "keywords": [],
     "author": "",
