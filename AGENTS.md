@@ -2,12 +2,12 @@
 
 pnpm workspace (pnpm 11.24, pinned via `devEngines`). Two apps, two packages:
 
-| Path | What |
-| --- | --- |
-| `apps/web` | Vite + React 19 + TanStack Router (file-based) + Lexical editor + Tailwind v4 + shadcn/Radix |
-| `apps/api` | NestJS + Prisma + PostgreSQL |
-| `packages/lexical` | Shared editor helpers (`src/index.ts`, schemas, types, utils) |
-| `packages/shared` | Domain code used by both apps (note properties: types, rules, pure edit helpers). Built with tsup to `dist/` (CJS for the API, ESM for Vite); types resolve from `src/` |
+| Path               | What                                                                                                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`         | Vite + React 19 + TanStack Router (file-based) + Lexical editor + Tailwind v4 + shadcn/Radix                                                                            |
+| `apps/api`         | NestJS + Prisma + PostgreSQL                                                                                                                                            |
+| `packages/lexical` | Shared editor helpers (`src/index.ts`, schemas, types, utils)                                                                                                           |
+| `packages/shared`  | Domain code used by both apps (note properties: types, rules, pure edit helpers). Built with tsup to `dist/` (CJS for the API, ESM for Vite); types resolve from `src/` |
 
 ## Read the right file first
 
@@ -18,29 +18,44 @@ pnpm workspace (pnpm 11.24, pinned via `devEngines`). Two apps, two packages:
 - Skills live in `.agents/skills/<name>/`; each is symlinked from `.claude/skills/<name>` so
   Claude Code discovers it. A new skill needs both. `skills-lock.json` pins installed ones.
 
+## Testing Conventions
+
+### TDD Workflow
+
+- Always write failing tests BEFORE implementation
+- Use AAA pattern: Arrange-Act-Assert
+- One assertion per test when possible
+- Test names describe behavior: "should_return_empty_when_no_items"
+
+### Test-First Rules
+
+- When I ask for a feature, write tests first
+- Tests should FAIL initially (no implementation exists)
+- Only after tests are written, implement minimal code to pass
+
 ## Commands
 
 `pnpm install` — never npm/yarn, the lockfile is pnpm-only.
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm build:shared` | Build `packages/shared` to `dist/`. Both apps load `dist/` at runtime; the `dev:*`/`build:*` scripts below run it first |
-| `pnpm dev:shared` | Rebuild `packages/shared` on change — run alongside a dev server when editing it |
-| `pnpm dev:web:local` | Vite dev server (`apps/web`, reads `.env`) |
-| `pnpm dev:api:local` | Nest watch mode (`apps/api`, reads `.env`) |
-| `pnpm typecheck` | `tsc --noEmit` for `packages/shared`, `apps/web` and `apps/api` — the fast gate (no build needed) |
-| `pnpm build:web` | `tsc -b && vite build` |
-| `pnpm build:api` | `nest build` |
-| `pnpm --filter @sync-notes/api exec prisma migrate status` | Which migrations the database in `apps/api/.env` (`DATABASE_URL`) has applied. Check the host it prints before any `migrate` command |
-| `pnpm --filter @sync-notes/api exec prisma migrate dev --create-only --name <snake_case>` | Write a migration from `schema.prisma` changes **without applying it**. Read the SQL in `prisma/migrations/<timestamp>_<name>/migration.sql` first: it must contain only the change you meant. Before any `DROP`, count the rows |
-| `pnpm --filter @sync-notes/api exec prisma migrate dev` | Apply pending migrations to the local database and regenerate the client |
-| `pnpm --filter @sync-notes/api exec prisma generate` | Regenerate the client in `apps/api/generated/prisma` after a schema change |
-| `pnpm --filter @sync-notes/api exec prisma migrate deploy` | Apply committed migrations without creating new ones; what non-local databases use (`docker-compose.dev.yml` runs it on start). Never run `migrate dev` against them |
-| `pnpm --filter @sync-notes/web lint` | `eslint .` — must be clean (no errors, no warnings) |
-| `pnpm --filter @sync-notes/api lint` | `eslint ... --fix` — must be clean; `pnpm lint` at the root runs both |
-| `pnpm --filter @sync-notes/shared test` | Vitest for `packages/shared`: value rules, edit helpers, and a fast-check property test that random edit sequences keep every property valid |
-| `pnpm --filter @sync-notes/web test` | Vitest + jsdom + Testing Library (`vitest.config.ts`, setup in `src/test/setup.ts`). How to write one: `apps/web/AGENTS.md` → Testing |
-| `pnpm --filter @sync-notes/api test` | Jest, run under `node --experimental-vm-modules` because `@nestjs/mapped-types` and class-validator ship ESM (plain `jest` cannot load them). Note properties: `notes/dto/note-property.dto.spec.ts` (through the real `ValidationPipe`) and `notes/note-properties.persistence.spec.ts`. |
+| Command                                                                                   | Purpose                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm build:shared`                                                                       | Build `packages/shared` to `dist/`. Both apps load `dist/` at runtime; the `dev:*`/`build:*` scripts below run it first                                                                                                                                                                   |
+| `pnpm dev:shared`                                                                         | Rebuild `packages/shared` on change — run alongside a dev server when editing it                                                                                                                                                                                                          |
+| `pnpm dev:web:local`                                                                      | Vite dev server (`apps/web`, reads `.env`)                                                                                                                                                                                                                                                |
+| `pnpm dev:api:local`                                                                      | Nest watch mode (`apps/api`, reads `.env`)                                                                                                                                                                                                                                                |
+| `pnpm typecheck`                                                                          | `tsc --noEmit` for `packages/shared`, `apps/web` and `apps/api` — the fast gate (no build needed)                                                                                                                                                                                         |
+| `pnpm build:web`                                                                          | `tsc -b && vite build`                                                                                                                                                                                                                                                                    |
+| `pnpm build:api`                                                                          | `nest build`                                                                                                                                                                                                                                                                              |
+| `pnpm --filter @sync-notes/api exec prisma migrate status`                                | Which migrations the database in `apps/api/.env` (`DATABASE_URL`) has applied. Check the host it prints before any `migrate` command                                                                                                                                                      |
+| `pnpm --filter @sync-notes/api exec prisma migrate dev --create-only --name <snake_case>` | Write a migration from `schema.prisma` changes **without applying it**. Read the SQL in `prisma/migrations/<timestamp>_<name>/migration.sql` first: it must contain only the change you meant. Before any `DROP`, count the rows                                                          |
+| `pnpm --filter @sync-notes/api exec prisma migrate dev`                                   | Apply pending migrations to the local database and regenerate the client                                                                                                                                                                                                                  |
+| `pnpm --filter @sync-notes/api exec prisma generate`                                      | Regenerate the client in `apps/api/generated/prisma` after a schema change                                                                                                                                                                                                                |
+| `pnpm --filter @sync-notes/api exec prisma migrate deploy`                                | Apply committed migrations without creating new ones; what non-local databases use (`docker-compose.dev.yml` runs it on start). Never run `migrate dev` against them                                                                                                                      |
+| `pnpm --filter @sync-notes/web lint`                                                      | `eslint .` — must be clean (no errors, no warnings)                                                                                                                                                                                                                                       |
+| `pnpm --filter @sync-notes/api lint`                                                      | `eslint ... --fix` — must be clean; `pnpm lint` at the root runs both                                                                                                                                                                                                                     |
+| `pnpm --filter @sync-notes/shared test`                                                   | Vitest for `packages/shared`: value rules, edit helpers, and a fast-check property test that random edit sequences keep every property valid                                                                                                                                              |
+| `pnpm --filter @sync-notes/web test`                                                      | Vitest + jsdom + Testing Library (`vitest.config.ts`, setup in `src/test/setup.ts`). How to write one: `apps/web/AGENTS.md` → Testing                                                                                                                                                     |
+| `pnpm --filter @sync-notes/api test`                                                      | Jest, run under `node --experimental-vm-modules` because `@nestjs/mapped-types` and class-validator ship ESM (plain `jest` cannot load them). Note properties: `notes/dto/note-property.dto.spec.ts` (through the real `ValidationPipe`) and `notes/note-properties.persistence.spec.ts`. |
 
 `pnpm test` at the root runs every package's tests (shared, web, api); all must pass.
 Only `packages/shared` has a build; `packages/lexical` has no build or tests. Code in `packages/shared` must compile under `apps/web`'s
