@@ -173,4 +173,66 @@ describe('SyncService.processSyncChanges', () => {
       expect(cursor.id).toBe(notes[service.PAGE_SIZE - 1]?.id);
     });
   });
+
+  describe('with Postgres transaction semantics', () => {
+    /**
+     * Models what a probe against Postgres showed: after a failed statement
+     * the transaction is aborted (25P02 for everything after it), and
+     * Prisma's $transaction still resolves while COMMIT silently rolls back.
+     */
+    function postgresLikePrisma(failingNoteId: string) {
+      const committed: string[] = [];
+      const $transaction = jest.fn(
+        async (run: (tx: unknown) => Promise<unknown>) => {
+          const pending: string[] = [];
+          let aborted = false;
+          const note = {
+            create: jest.fn(({ data }: { data: { id: string } }) => {
+              if (aborted) {
+                return Promise.reject(
+                  new Error('25P02 transaction is aborted'),
+                );
+              }
+              if (data.id === failingNoteId) {
+                aborted = true;
+                return Promise.reject(new Error('23505 duplicate key'));
+              }
+              pending.push(data.id);
+              return Promise.resolve(data);
+            }),
+          };
+          const result = await run({ note });
+          if (!aborted) committed.push(...pending); // else: silent ROLLBACK
+          return result;
+        },
+      );
+      const findMany = jest.fn().mockResolvedValue([]);
+      return {
+        committed,
+        prisma: { $transaction, note: { findMany }, folder: { findMany } },
+      };
+    }
+
+    it('loses no other record when one fails in the database', async () => {
+      const [a, b, c] = [randomUUID(), randomUUID(), randomUUID()];
+      const { committed, prisma: pgPrisma } = postgresLikePrisma(b);
+      const moduleRef = await Test.createTestingModule({
+        providers: [SyncService, { provide: Prisma, useValue: pgPrisma }],
+      }).compile();
+
+      const result = await moduleRef
+        .get(SyncService)
+        .processSyncChanges(USER_ID, {
+          changes: [
+            change(1, 'create', a, notePayload(randomUUID())),
+            change(2, 'create', b, notePayload(randomUUID())),
+            change(3, 'create', c, notePayload(randomUUID())),
+          ],
+        });
+
+      // Every acknowledged record is stored, and every stored one acknowledged.
+      expect(committed).toEqual([a, c]);
+      expect(result.processedChangeIds).toEqual([1, 3]);
+    });
+  });
 });

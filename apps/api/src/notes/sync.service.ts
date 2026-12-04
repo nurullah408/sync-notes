@@ -124,12 +124,16 @@ export class SyncService {
     const serverTime = new Date();
     const processedChangeIds: number[] = [];
 
-    // Apply all incoming change records in a single transaction
-    await this.prisma.$transaction(async (tx) => {
-      for (const change of dto.changes) {
-        try {
-          const payload = JSON.parse(change.payload) as unknown;
+    // One transaction per record, never one for the batch: in Postgres a failed
+    // statement aborts its transaction, so with a shared one every later record
+    // failed too, and COMMIT silently rolled back the records already
+    // acknowledged (the client then dropped edits that were never stored).
+    // A record is acknowledged only once its own transaction has committed.
+    for (const change of dto.changes) {
+      try {
+        const payload = JSON.parse(change.payload) as unknown;
 
+        await this.prisma.$transaction(async (tx) => {
           if (change.changeEntityType === 'folder') {
             let folderDto: BaseFolderDto | null = null;
             switch (change.changeOperation) {
@@ -158,18 +162,18 @@ export class SyncService {
               serverTime,
             );
           }
+        });
 
-          if (change.id !== undefined) {
-            processedChangeIds.push(change.id);
-          }
-        } catch (err) {
-          this.logger.error(
-            `Failed to apply change record ${change.id} (${change.changeEntityType}/${change.changeOperation}/${change.entityId})`,
-            err,
-          );
+        if (change.id !== undefined) {
+          processedChangeIds.push(change.id);
         }
+      } catch (err) {
+        this.logger.error(
+          `Failed to apply change record ${change.id} (${change.changeEntityType}/${change.changeOperation}/${change.entityId})`,
+          err,
+        );
       }
-    });
+    }
 
     // No upstream reconciliation needed — change records are applied directly.
     // No entities were "processed" in the old sense (they were applied, not skipped).
