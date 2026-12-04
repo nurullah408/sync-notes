@@ -24,3 +24,6 @@ build/
 
 # Turbo
 .turbo/
+
+# Claude Code: personal permission settings (shared settings go in .claude/settings.json)
+.claude/settings.local.json

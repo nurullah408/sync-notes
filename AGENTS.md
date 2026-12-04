@@ -15,6 +15,8 @@ pnpm workspace (pnpm 11.24, pinned via `devEngines`). Two apps, two packages:
   when the session starts at the repo root.
 - Editor plugins or the editor theme → `.agents/skills/editor-plugin/SKILL.md`
 - New colors, radii, z-index, type scale → `.agents/skills/design-tokens/SKILL.md`
+- Skills live in `.agents/skills/<name>/`; each is symlinked from `.claude/skills/<name>` so
+  Claude Code discovers it. A new skill needs both. `skills-lock.json` pins installed ones.
 
 ## Commands
 
