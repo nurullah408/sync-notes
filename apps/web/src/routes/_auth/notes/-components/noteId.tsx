@@ -103,6 +103,7 @@ export function Note() {
                 </label>
                 <input
                     key={`${params.noteId}-${note ? "new" : "old"}`}
+                    id="noteTitle"
                     name="noteTitle"
                     className="px-8 text-3xl my-2 w-full border-none font-extrabold focus:outline-none"
                     type="text"
