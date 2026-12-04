@@ -167,8 +167,22 @@ describe('SyncService.processSyncChanges with note properties', () => {
     expect(prisma.note.update).not.toHaveBeenCalled();
   });
 
-  // Known gap (TODO-note-properties.md): sync updates require `content`, so a
-  // properties-only change record is rejected. The web app does not send
-  // change records yet; turn this into a test when the check is relaxed.
-  it.todo('applies a properties-only update without content');
+  it('applies a properties-only update and leaves the other fields alone', async () => {
+    // Update records are partial, like PATCH: a properties edit needs no content.
+    const result = await sync({ properties: [PROPERTY] });
+
+    expect(result.processedChangeIds).toEqual([1]);
+    const data = writtenData(prisma);
+    expect(data.properties).toEqual([PROPERTY]);
+    expect(data).not.toHaveProperty('content');
+    expect(data).not.toHaveProperty('title');
+  });
+
+  it('still rejects an update that sends empty content', async () => {
+    // Partial, not lax: a field that is sent must still be valid.
+    const result = await sync({ content: '', properties: [PROPERTY] });
+
+    expect(result.processedChangeIds).toEqual([]);
+    expect(prisma.note.update).not.toHaveBeenCalled();
+  });
 });

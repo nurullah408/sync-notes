@@ -243,10 +243,9 @@ export class SyncService {
         break;
       }
       case 'update': {
+        // Partial, like PATCH: only the fields sent are validated and written,
+        // so a properties-only edit needs no content (an empty one still fails).
         const payload = await toValidatedDto(UpdateNoteDto, rawPayload);
-        if (!payload.content) {
-          throw new Error('Note content needed to update operations.');
-        }
         const existing = await tx.note.findUnique({
           where: { id: change.entityId },
           select: { id: true, userId: true },
