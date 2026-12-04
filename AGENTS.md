@@ -8,6 +8,7 @@ pnpm workspace (pnpm 11.24, pinned via `devEngines`). Two apps, two packages:
 | `apps/api`         | NestJS + Prisma + PostgreSQL                                                                                                                                            |
 | `packages/lexical` | Shared editor helpers (`src/index.ts`, schemas, types, utils)                                                                                                           |
 | `packages/shared`  | Domain code used by both apps (note properties: types, rules, pure edit helpers). Built with tsup to `dist/` (CJS for the API, ESM for Vite); types resolve from `src/` |
+| `e2e`              | Playwright end-to-end tests: real browser → API → Postgres. See "End-to-end tests" below |
 
 ## Read the right file first
 
@@ -56,8 +57,28 @@ pnpm workspace (pnpm 11.24, pinned via `devEngines`). Two apps, two packages:
 | `pnpm --filter @sync-notes/shared test`                                                   | Vitest for `packages/shared`: value rules, edit helpers, and a fast-check property test that random edit sequences keep every property valid                                                                                                                                              |
 | `pnpm --filter @sync-notes/web test`                                                      | Vitest + jsdom + Testing Library (`vitest.config.ts`, setup in `src/test/setup.ts`). How to write one: `apps/web/AGENTS.md` → Testing                                                                                                                                                     |
 | `pnpm --filter @sync-notes/api test`                                                      | Jest, run under `node --experimental-vm-modules` because `@nestjs/mapped-types` and class-validator ship ESM (plain `jest` cannot load them). Note properties: `notes/dto/note-property.dto.spec.ts` (through the real `ValidationPipe`) and `notes/note-properties.persistence.spec.ts`. |
+| `pnpm test:e2e`                                                                           | Playwright (Chromium). Not part of `pnpm test`: it builds and starts both apps (~30 s). Run before pushing UI or API changes |
 
 `pnpm test` at the root runs every package's tests (shared, web, api); all must pass.
+
+### End-to-end tests (`e2e/`)
+
+- Playwright starts its own servers: the API on **3100** and a production web build
+  (`vite preview`) on **5174**, so dev servers on 3000/5173 are never reused.
+- They use their own database, **`sync-notes-e2e`**, on the Postgres in `apps/api/.env`.
+  `global-setup.ts` creates it, runs `prisma migrate deploy`, **wipes it** and seeds one
+  verified user (`e2e@sync-notes.test`) on every run. It refuses to run against a
+  non-local host. Mail is disabled (fake `MAILGUN_API_KEY`).
+- Each test makes its own uniquely titled notes, so tests run in parallel.
+- Assert what was **stored** (`expectStored` polls `GET /notes/:id`), then reload, rather
+  than waiting fixed times. Use `click()` + `expect(...).toBeChecked()`, not `check()`:
+  controlled checkboxes update a tick later, and `check()` verifies only once.
+- Only what needs the whole stack goes here (persistence across reloads, navigation,
+  real layout). Rules and edge cases belong in the unit suites.
+- First run on a new machine: `pnpm --filter @sync-notes/e2e exec playwright install chromium`.
+  On Ubuntu 24.04+/WSL, Chromium also needs `libnss3 libnspr4 libasound2t64` (plus
+  `fonts-liberation fonts-noto-color-emoji` for faithful text) from apt.
+- Failures leave a trace: `pnpm --filter @sync-notes/e2e exec playwright show-trace e2e/test-results/<test>/trace.zip`.
 Only `packages/shared` has a build; `packages/lexical` has no build or tests. Code in `packages/shared` must compile under `apps/web`'s
 strict tsconfig (both apps type-check its `src/` directly) and must not depend on
 class-validator, Prisma or React.

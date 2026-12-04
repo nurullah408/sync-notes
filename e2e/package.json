@@ -1,0 +1,20 @@
+{
+  "name": "@sync-notes/e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@sync-notes/shared": "workspace:*",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "pg": "^8.23.1",
+    "typescript": "^5.9.3"
+  }
+}

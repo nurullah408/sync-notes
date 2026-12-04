@@ -11,13 +11,14 @@
         "dev:web:prod": "pnpm build:shared && pnpm --filter @sync-notes/web dev:prod",
         "dev:api:local": "pnpm build:shared && pnpm --filter @sync-notes/api start:dev:local",
         "dev:api:prod": "pnpm build:shared && pnpm --filter @sync-notes/api start:dev:prod",
-        "typecheck": "pnpm --filter @sync-notes/shared --filter @sync-notes/web --filter @sync-notes/api typecheck",
+        "typecheck": "pnpm --filter @sync-notes/shared --filter @sync-notes/web --filter @sync-notes/api --filter @sync-notes/e2e typecheck",
         "build:api": "pnpm build:shared && pnpm --filter @sync-notes/api build",
         "build:web": "pnpm build:shared && pnpm --filter @sync-notes/web build",
         "preview:web": "pnpm --filter @sync-notes/web preview",
         "build": "pnpm -r build",
         "lint": "pnpm -r lint",
-        "test": "pnpm -r --if-present test"
+        "test": "pnpm -r --if-present test",
+        "test:e2e": "pnpm --filter @sync-notes/e2e test:e2e"
     },
     "keywords": [],
     "author": "",
