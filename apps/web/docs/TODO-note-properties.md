@@ -4,6 +4,10 @@ Add a list of typed properties to each note, editable above the editor body and
 autosaved like title/content. v1 types: Text, Number, Select, Multi-select,
 Checkbox, URL, Email, Created Time.
 
+> **Status: implemented** on `feature-note-attributes` (December 2026), not yet merged or
+> deployed. Unit, API and end-to-end tests cover it (see Verify). Before deploying: count
+> the `Edge` rows in production (Migration, step 1), and see **Open items** at the end.
+
 ## Scope
 
 - **In:** per-note typed properties; select/multi-select options; created-time display;
@@ -96,14 +100,19 @@ reordered, and removed like any other property.
 
 ### Migration
 
+Both migrations exist and are applied locally:
+`20261203160553_drop_note_edges` and `20261203160604_add_note_properties`. Non-local
+databases get them through `prisma migrate deploy`.
+
 1. **Drop `Edge` first, in its own migration.** The `Edge` table exists in the DB
    (migration `20260822060934_adding_note_edges`) but was already removed from
    `schema.prisma`. It is being retired: sub-notes will use a self-referential
    `Note.parentNoteId` instead (separate feature, see Scope). Give the drop its own
    migration so it is not buried inside the properties one and can be reviewed and rolled
    out on its own:
-    - Check for data before dropping: `SELECT count(*) FROM "Edge";` on every environment.
-      If any rows matter, export them first — the drop is irreversible.
+    - **Still to do in production:** check for data before deploying:
+      `SELECT count(*) FROM "Edge";`. If any rows matter, export them first — the drop is
+      irreversible.
     - With `schema.prisma` unchanged, run
       `pnpm --filter @sync-notes/api exec prisma migrate dev --create-only --name drop_note_edges`.
       Read the SQL: it must contain only the `Edge` foreign-key drops and `DROP TABLE "Edge"`.
@@ -128,12 +137,10 @@ reordered, and removed like any other property.
 
 ### `UpdateNoteDto`
 
-It re-declares `title`, `content`, `searchContent`, `updatedAt` and `isDeleted` without
-`@IsOptional()`, while the client PATCHes title and content separately. Whether those
-partial PATCHes currently pass depends on `PartialType`'s inherited `@IsOptional` metadata
-surviving the re-declaration — **check with a curl first** (`PATCH /notes/:id` with only
-`{ id, updatedAt, properties: [] }`). Either way, remove the re-declarations (keep only
-`id`) so the DTO is genuinely `PartialType(BaseNoteDto)`.
+Done: it is now exactly `PartialType(BaseNoteDto)` (the re-declarations without
+`@IsOptional()` were removed), so title, content and properties are PATCHed
+independently. Services drop any body/payload `id` before writing, so it can never
+rewrite a note's primary key.
 
 ### DTOs
 
@@ -149,9 +156,10 @@ surviving the re-declaration — **check with a curl first** (`PATCH /notes/:id`
       `@ValidateIf` per type — `@ValidateIf` gates every validator on the property, so a
       single false condition skips them all. The constraint must accept `null` itself
       where allowed — don't add `@IsOptional()`, which would also let `undefined` through.
-    - The same constraint (or a class-level one on the array) checks that `select`/
-      `multiSelect` values reference ids present in `options`, that `options` is absent for
-      other types, and that names are unique.
+    - The same constraint checks that `select`/`multiSelect` values reference ids present in
+      `options` and that `options` is absent for other types. Uniqueness is two more
+      constraints: `UniquePropertyNamesConstraint` on the array (trimmed,
+      case-insensitive) and `UniqueOptionIdsConstraint` on `options`.
 - `base-note.dto.ts`: add `@IsOptional() @IsArray() @ArrayMaxSize(50)
   @ValidateNested({ each: true }) @Type(() => NotePropertyDto) properties?: NotePropertyDto[]`.
 - `create-note.dto.ts`: inherits.
@@ -174,19 +182,20 @@ surviving the re-declaration — **check with a curl first** (`PATCH /notes/:id`
 
 ### Sync path
 
-`SyncService.processSyncChanges` builds DTOs with `plainToInstance(...)` on
-`JSON.parse(change.payload)` and **never validates them** — the global `ValidationPipe`
-only sees `payload` as a string. Without a fix, any JSON of any size lands in
-`Note.properties`. Change it to:
+As built in `SyncService.processSyncChanges`:
 
-```ts
-const noteDto = plainToInstance(CreateNoteDto /* or UpdateNoteDto */, payload);
-await validateOrReject(noteDto, { whitelist: true, forbidUnknownValues: true });
-```
-
-A rejected record must be reported back as failed (like the existing per-change
-`try/catch`), not abort the whole transaction. Apply the same to folder payloads while
-there.
+- **Validated:** each payload goes through `toValidatedDto` (`plainToInstance` +
+  `validateOrReject` with `whitelist` and `forbidUnknownValues`), with the same DTOs as
+  REST. Folder payloads too. Before, any JSON reached the database.
+- **Partial updates:** an `update` record is partial like `PATCH`. A properties-only
+  record needs no `content`; a field that is sent must still be valid (empty `content` is
+  rejected). `create` still requires `content`.
+- **One transaction per record**, never one for the batch. In Postgres a failed statement
+  aborts its transaction: with a shared one, every later record failed too, and because
+  errors were caught, `$transaction` still resolved while `COMMIT` silently rolled back the
+  records already acknowledged (verified against local Postgres). A record is now
+  acknowledged (`processedChangeIds`) only after its own transaction commits; a rejected
+  one is logged and left unacknowledged, and the rest of the batch still applies.
 
 ## Endpoints
 
@@ -196,10 +205,10 @@ No new endpoints — `properties` is just another `Note` column.
 | -------------------------- | ------------------------------------------------------------------------------------------------- |
 | `POST /notes`              | Body `CreateNoteDto` now includes optional `properties` (defaults `[]`). Returns full `Note`.     |
 | `GET /notes/:id`           | Returns full `Note`, now including `properties`.                                                  |
-| `PATCH /notes/:id`         | Body `UpdateNoteDto` is partial; when `properties` is present it replaces the whole array.        |
+| `PATCH /notes/:id`         | Body `UpdateNoteDto` is partial; when `properties` is present it replaces the whole array. A missing (or another user's) note is a 404 (`PrismaExceptionFilter` maps Prisma's P2025). |
 | `GET /sidebar`             | **v1: unchanged** — keep `properties` out of the `select` to avoid parsing cost on the note list. |
 | `GET /notes/search?query=` | Unchanged (no `properties`).                                                                      |
-| `POST /notes/sync/changes` | Carries `properties` once `BaseNoteDto` does, **and** payloads are now validated (see above).    |
+| `POST /notes/sync/changes` | Carries `properties`; payloads are validated, updates are partial, one transaction per record (see Sync path). |
 
 ## Web
 
@@ -222,8 +231,10 @@ No new endpoints — `properties` is just another `Note` column.
 ### UI (new components under `apps/web/src/routes/_auth/notes/-components/`)
 
 - `NoteProperties.tsx` — ordered property rows + "+ Add property" button.
-- `PropertyRow.tsx` — inline name input (empty/duplicate names revert on blur), the value
-  editor, row menu (change type / move up / move down / delete).
+- `PropertyRow.tsx` — inline name input, the value editor, row menu (change type / move up /
+  move down / delete). Names save as you type; an empty or duplicate name reverts on blur
+  to the name from **before editing started** (typing toward a duplicate saves its prefixes
+  on the way, so the current name may be one the user never meant).
 - `PropertyValueEditor.tsx` — one editor per type. URL/email save only valid values and show
   their error after the first blur (`aria-invalid` + `aria-describedby` only while shown).
 - `AddPropertyMenu.tsx` — `DropdownMenu` of the 8 types; appends a `NoteProperty` with
@@ -232,12 +243,14 @@ No new endpoints — `properties` is just another `Note` column.
   `multiSelect` (shadcn `Select` can't create options inline, so it isn't used): search,
   create on Enter (IME-safe, via `isCommitEnter` in `src/lib/keyboard.ts`), pick, and a
   per-option menu to rename, recolor and delete.
-- Mount `<NoteProperties key={noteId} />` in `noteId.tsx` between the title input and the
-  "Last updated" line. The `key` matters: inputs are uncontrolled while typing, and without
-  it switching notes shows the previous note's values (the title input uses the same trick).
-- **Layout:** the editor wrapper is `h-[80%]` inside an `overflow-hidden` column, so a long
-  property list pushes the editor's bottom off-screen. Make the editor wrapper
-  `flex-1 min-h-0` and give the properties block a max height with its own scroll.
+- Mounted as `<NoteProperties key={note.id} />` in `noteId.tsx` between the title input and
+  an `<hr />` above the editor. The `key` matters: inputs are uncontrolled while typing, and
+  without it switching notes shows the previous note's values.
+- **Layout (as in Notion):** the whole note pane is the one scroll container, so the
+  scrollbar sits on its edge. The header and title are pinned together in one `sticky`
+  block inside it; properties and editor scroll under them. The editor grows with its
+  content (`flex-1`, no own vertical overflow: a scroll container in a flex column gets
+  `min-height: 0` and shrinks). `overflow-x-clip` clips sideways without scrolling.
 
 Overlays follow the rules in `apps/web/AGENTS.md` (`DropdownMenu` for the type list and row
 menu, `Popover` for the option editors; never conditionally unmount the Radix root).
@@ -271,27 +284,24 @@ Cross-device conflicts stay last-writer-wins on the whole array in v1 (same as `
 ## Verify
 
 ```sh
-pnpm --filter @sync-notes/api exec prisma migrate dev --create-only --name drop_note_edges  # review SQL, then apply
-pnpm --filter @sync-notes/api exec prisma migrate dev
-pnpm --filter @sync-notes/api exec prisma migrate dev --name add_note_properties
-pnpm --filter @sync-notes/api exec prisma generate
 pnpm typecheck
 pnpm lint
+pnpm test          # shared (Vitest), api (Jest), web (Vitest + jsdom)
+pnpm test:e2e      # Playwright: real browser → API → Postgres (~30 s)
 pnpm --filter @sync-notes/web build   # required once Tailwind classes are touched
 ```
 
-The API Jest suite fails pre-existing, so check the API by hand:
+What covers what (every suite was checked by planting the bug it guards):
 
-- `PATCH /notes/:id` with only `properties` → 200.
-- One PATCH per type with its default value (`""` url/email, `null` number/select,
-  `null` createdTime) → 200.
-- Invalid values (`"abc"` email, `"x"` number, select id not in `options`, duplicate names,
-  51 properties) → 400.
-- An unknown key inside a property → stripped, not stored.
-- `POST /notes/sync/changes` with a note payload carrying invalid `properties` → that record
-  is rejected, others in the batch still apply.
-- In the UI: add one of each type, switch notes and back, edit two properties within
-  500 ms, navigate away mid-debounce — every edit survives a reload.
+| Suite | Covers |
+| --- | --- |
+| `packages/shared/src/note-properties.test.ts` | Value rules per type, edit helpers (never mutate input), and a fast-check property test: random edit sequences keep every property valid |
+| `apps/api/src/notes/dto/note-property.dto.spec.ts` | DTOs through the real `ValidationPipe` (main.ts options): properties-only PATCH, every type's defaults, invalid values → 400, unknown keys stripped, no `"false"` → `true` coercion |
+| `apps/api/src/notes/note-properties.persistence.spec.ts` | No body `id` written, plain JSON stored, omitted properties untouched; sync: invalid payloads write nothing, properties-only updates apply |
+| `apps/api/src/notes/sync.service.spec.ts` | Per-record transactions under Postgres abort semantics, acknowledgement rules, downstream paging |
+| `apps/api/src/prisma/prisma-exception.filter.spec.ts` | Missing record → 404 over HTTP |
+| `apps/web/.../NoteProperties.test.tsx`, `NoteProperties.saving.test.tsx` | Autosave ordering, unmount/note-switch flush, editors, renames, menus, options; queued saves with the real mutation |
+| `e2e/tests/note-properties.spec.ts` | Every type survives a reload; a debounced edit survives leaving the note; invalid URL never stored; pane scroll with pinned header and title |
 
 ## Decisions
 
@@ -310,3 +320,27 @@ The API Jest suite fails pre-existing, so check the API by hand:
   `Note.parentNoteId` in a separate feature rather than an edge table.
 - **D11** Property types, rules and edit helpers live in `@sync-notes/shared` (built with
   tsup to CJS + ESM); DTO decorators and the Prisma mapper stay in the API.
+- **D12** Sync applies each change record in its own transaction; a record is acknowledged
+  only once committed.
+- **D13** Sync `update` records are partial, like `PATCH`.
+- **D14** The note pane is the single scroll container; header and title are sticky inside it.
+
+## Open items
+
+Not blocking v1 unless noted.
+
+- **Before deploying (blocking):** count `Edge` rows in production (Migration, step 1).
+- **URL rule:** `isURL` requires a top-level domain, so `http://localhost:3000` is
+  rejected. Undecided whether to accept local URLs (which would also accept `http://foo`).
+- **Concurrent edits:** last writer wins on the whole array (D8). The cheap guard is a
+  `version` check (the column exists and increments, but nothing compares it); per-property
+  operations are the bigger upgrade.
+- **Sync client:** the web app does not send change records yet; when it does, records the
+  server rejects stay unacknowledged and are resent forever.
+- **Accessibility:** the save status in the header is icon-only (spinner, check, unlabeled
+  retry button), so screen readers get nothing.
+- **Polish:** the ⋯ buttons inside the select picker are always visible;
+  `FloatingBarPlugin` uses `z-1000` instead of a z-index token.
+- **Coverage:** changing type from the row menu, and renaming, recoloring or deleting an
+  option, have no UI-level tests (the logic is covered in `packages/shared`).
+- **CI:** nothing runs these suites automatically yet.
