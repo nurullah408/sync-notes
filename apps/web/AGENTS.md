@@ -101,6 +101,22 @@ pnpm --filter @sync-notes/web build       # also validates Tailwind class output
 pnpm --filter @sync-notes/web lint        # must be clean; no warnings either
 ```
 
+## Testing
+
+`pnpm --filter @sync-notes/web test` (Vitest, jsdom). Tests sit next to the code as
+`*.test.ts(x)`; inside `routes/**` keep them in `-`-prefixed folders so the router ignores them.
+
+- Test what the user does, at the highest level that is still fast. Note properties are
+  tested through `NoteProperties` mounted on the real `queryClient` with a `save` spy
+  (`-components/NoteProperties.test.tsx`): that covers the hook, editors and cache together.
+  Query by role and accessible name, never by class or test id.
+- Autosave tests need fake timers **with** `shouldAdvanceTime: true` and
+  `userEvent.setup({ advanceTimers })`. Without `shouldAdvanceTime`, user-event's own
+  `setTimeout` never fires and every test hangs; `delay: null` does not fix it.
+- `vitest.config.ts` runs the React Compiler (like production) but not the TanStack Router
+  plugin, which would regenerate `routeTree.gen.ts`.
+- `src/test/setup.ts` stubs the layout APIs jsdom lacks for Radix menus/popovers.
+
 ## Rules the toolchain enforces
 
 `tsconfig.app.json` runs `strict` plus `noUncheckedIndexedAccess`,
