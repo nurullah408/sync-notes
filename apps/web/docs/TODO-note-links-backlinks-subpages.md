@@ -11,7 +11,7 @@
 |------|-----------|----------------|
 | **Outgoing link** | An inline cross-reference from note A to note B (`A → B`) | Embedded in A's Lexical `content` as a node |
 | **Backlink** | The *reverse* view: "which notes link *to* B?" (`B ← …`) | **Derived**, never stored |
-| **Sub-page** | A parent/child hierarchy relationship (`parentId`) | Note metadata, **not** inline content |
+| **Sub-page** | A parent/child hierarchy relationship (`parentNoteId`) | Note metadata, **not** inline content |
 
 **Key rule:** backlinks are a *derived view* over outgoing links. They must never be stored as their own entity.
 
@@ -37,7 +37,7 @@
 | D4 | Backlinks v1 show **names only** (no context snippets) | Simplest; Obsidian-style snippets deferred |
 | D5 | Soft-deleted **target** → render link as strikethrough + unclickable | Signals "linked doc is gone" |
 | D6 | Soft-deleted **source** → exclude from backlink lists | A trashed note must not pollute backlinks |
-| D7 | Sub-pages = **separate feature** (`parentId`), built *after* backlinks | Different data model; don't conflate with links |
+| D7 | Sub-pages = **separate feature** (`parentNoteId`), built *after* backlinks | Different data model; don't conflate with links |
 | D8 | Sub-page cycle prevention = **write-time ancestor walk** | LWW is blind to cross-record cycles |
 
 ---
@@ -51,7 +51,7 @@
 | Target note hard-deleted | Link becomes a broken/dangling reference; render as disabled + remove from backlinks |
 | Source note soft-deleted | Excluded from target's backlink list |
 | Mutual links (`A ↔ B`) | **Valid** — no cycle concern for links |
-| Sub-page cycle (`A.parentId=B` ∧ `B.parentId=A`) | Rejected at write time via ancestor walk (arrival-order resolves concurrent case) |
+| Sub-page cycle (`A.parentNoteId=B` ∧ `B.parentNoteId=A`) | Rejected at write time via ancestor walk (arrival-order resolves concurrent case) |
 | Concurrent offline re-parent | First edge accepted, second rejected by the walk (no LWW timestamp needed) |
 | New device (cold start) | Backlinks empty until content is synced + local index rebuilt (accepted tradeoff) |
 
@@ -71,8 +71,8 @@
 - [ ] **B4.** Backlink UI: when viewing note B, render `index[B]` as a list (names only), excluding soft-deleted sources.
 
 ### Phase C — Sub-pages (separate feature, after B)
-- [ ] **C1.** Add `parentId` (self-referential FK, `onDelete: SetNull`) to the `Note` schema + migration.
-- [ ] **C2.** Write-time ancestor walk: when setting `parentId = X`, walk up from X and reject if it reaches this note (cycle guard). Include a visited set / depth cap for defensive termination.
+- [ ] **C1.** Add `parentNoteId` (self-referential FK, `onDelete: SetNull`) to the `Note` schema + migration.
+- [ ] **C2.** Write-time ancestor walk: when setting `parentNoteId = X`, walk up from X and reject if it reaches this note (cycle guard). Include a visited set / depth cap for defensive termination.
 - [ ] **C3.** Sidebar tree UI for the hierarchy (re-parenting, "move to", breadcrumbs).
 
 ---
