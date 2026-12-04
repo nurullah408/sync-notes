@@ -7,7 +7,7 @@ pnpm workspace (pnpm 11.24, pinned via `devEngines`). Two apps, two packages:
 | `apps/web` | Vite + React 19 + TanStack Router (file-based) + Lexical editor + Tailwind v4 + shadcn/Radix |
 | `apps/api` | NestJS + Prisma + PostgreSQL |
 | `packages/lexical` | Shared editor helpers (`src/index.ts`, schemas, types, utils) |
-| `packages/shared` | Stub — `package.json` only, no `src` |
+| `packages/shared` | Domain code used by both apps (note properties: types, rules, pure edit helpers). Built with tsup to `dist/` (CJS for the API, ESM for Vite); types resolve from `src/` |
 
 ## Read the right file first
 
@@ -22,16 +22,26 @@ pnpm workspace (pnpm 11.24, pinned via `devEngines`). Two apps, two packages:
 
 | Command | Purpose |
 | --- | --- |
+| `pnpm build:shared` | Build `packages/shared` to `dist/`. Both apps load `dist/` at runtime; the `dev:*`/`build:*` scripts below run it first |
+| `pnpm dev:shared` | Rebuild `packages/shared` on change — run alongside a dev server when editing it |
 | `pnpm dev:web:local` | Vite dev server (`apps/web`, reads `.env`) |
 | `pnpm dev:api:local` | Nest watch mode (`apps/api`, reads `.env`) |
-| `pnpm typecheck` | `tsc --noEmit` for `apps/web` and `apps/api` — the fast gate |
+| `pnpm typecheck` | `tsc --noEmit` for `packages/shared`, `apps/web` and `apps/api` — the fast gate (no build needed) |
 | `pnpm build:web` | `tsc -b && vite build` |
 | `pnpm build:api` | `nest build` |
+| `pnpm --filter @sync-notes/api exec prisma migrate status` | Which migrations the database in `apps/api/.env` (`DATABASE_URL`) has applied. Check the host it prints before any `migrate` command |
+| `pnpm --filter @sync-notes/api exec prisma migrate dev --create-only --name <snake_case>` | Write a migration from `schema.prisma` changes **without applying it**. Read the SQL in `prisma/migrations/<timestamp>_<name>/migration.sql` first: it must contain only the change you meant. Before any `DROP`, count the rows |
+| `pnpm --filter @sync-notes/api exec prisma migrate dev` | Apply pending migrations to the local database and regenerate the client |
+| `pnpm --filter @sync-notes/api exec prisma generate` | Regenerate the client in `apps/api/generated/prisma` after a schema change |
+| `pnpm --filter @sync-notes/api exec prisma migrate deploy` | Apply committed migrations without creating new ones; what non-local databases use (`docker-compose.dev.yml` runs it on start). Never run `migrate dev` against them |
 | `pnpm --filter @sync-notes/web lint` | `eslint .` — must be clean (no errors, no warnings) |
 | `pnpm --filter @sync-notes/api lint` | `eslint ... --fix` — must be clean; `pnpm lint` at the root runs both |
 | `pnpm --filter @sync-notes/api test` | Jest. **Currently fails pre-existing** (10/12 suites): class-validator ships ESM and the Jest setup requires CJS. Unrelated to app code. |
 
-`pnpm test` at the root is a stub that exits 1. `packages/*` have no build or test scripts.
+`pnpm test` at the root is a stub that exits 1. `packages/*` have no test scripts; only
+`packages/shared` has a build. Code in `packages/shared` must compile under `apps/web`'s
+strict tsconfig (both apps type-check its `src/` directly) and must not depend on
+class-validator, Prisma or React.
 
 **Before committing:** `pnpm typecheck` and `pnpm --filter @sync-notes/web lint`. Add
 `pnpm build:web` when you touched CSS or Tailwind class names — unknown utilities are

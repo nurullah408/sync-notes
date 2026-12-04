@@ -6,7 +6,7 @@
     "scripts": {
         "dev": "vite",
         "dev:prod": "vite --mode prod",
-    "typecheck": "tsc -b --noEmit",
+        "typecheck": "tsc -b --noEmit",
         "build": "tsc -b && vite build",
         "build:prod": "tsc -b && vite build --mode prod",
         "lint": "eslint .",
@@ -27,6 +27,7 @@
         "@lexical/table": "0.44.0",
         "@phosphor-icons/react": "^2.1.10",
         "@sync-notes/lexical": "workspace:*",
+        "@sync-notes/shared": "workspace:*",
         "@tailwindcss/vite": "^4.2.4",
         "@tanstack/react-query": "^5.100.1",
         "@tanstack/react-router": "^1.168.23",

@@ -20,8 +20,8 @@ FROM deps AS builder
 # Generate Prisma Client
 RUN pnpm --filter @sync-notes/api exec prisma generate
 
-# Build shared package if it has a build script
-# RUN pnpm --filter @sync-notes/lexical build
+# Build the shared package: the API requires its compiled dist/ at runtime
+RUN pnpm --filter @sync-notes/shared build
 
 # Build NestJS API
 RUN pnpm --filter @sync-notes/api build
