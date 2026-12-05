@@ -98,22 +98,29 @@ export function Note() {
                     isPending={updateNoteMutation.isPending}
                     isError={updateNoteMutation.isError}
                 />
-                <label htmlFor="noteTitle" className="sr-only">
-                    Note Title:
-                </label>
-                <input
-                    key={`${params.noteId}-${note ? "new" : "old"}`}
-                    id="noteTitle"
-                    name="noteTitle"
-                    className="px-8 text-3xl my-2 w-full border-none font-extrabold focus:outline-none"
-                    type="text"
-                    placeholder="Untitled"
-                    defaultValue={title}
-                    onChange={onChangeTitle}
-                />
+                {/* Same reading column as the content below; the header row
+                    above stays full width. */}
+                <div className="mx-auto w-full max-w-editor">
+                    <label htmlFor="noteTitle" className="sr-only">
+                        Note Title:
+                    </label>
+                    <input
+                        key={`${params.noteId}-${note ? "new" : "old"}`}
+                        id="noteTitle"
+                        name="noteTitle"
+                        className="px-8 text-3xl my-2 w-full border-none font-extrabold focus:outline-none"
+                        type="text"
+                        placeholder="Untitled"
+                        defaultValue={title}
+                        onChange={onChangeTitle}
+                    />
+                </div>
             </div>
-            {/* Not a scroll container: grows with its content so the pane scrolls. */}
-            <div className="relative flex flex-col gap-2 flex-1">
+            {/* Not a scroll container: grows with its content so the pane scrolls.
+                A fixed reading width (--container-editor), centred: when the
+                sidebar collapses the pane widens but the text keeps its width, so
+                lines never re-wrap; the column just glides to the new centre. */}
+            <div className="relative mx-auto flex w-full max-w-editor flex-1 flex-col gap-2">
                 {note && (
                     <NoteProperties
                         // Rows hold local drafts; remount per note so they reset.
