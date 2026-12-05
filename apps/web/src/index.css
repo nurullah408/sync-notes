@@ -7,6 +7,55 @@
 @import "./styles/tokens.css";
 
 @layer base {
+    /* Every scroll container gets the same thin, neutral scrollbar
+       (--scrollbar-* in styles/tokens.css). `no-scrollbar` still hides one,
+       because utilities beat this base layer. Set on each element rather than
+       inherited from :root, so the tokens resolve where the scrollbar is.
+       Don't transition scrollbar-color: WebKit flickers on change. */
+
+    /* Standard properties (Firefox). `thin` is the thinnest they offer. */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @media (prefers-contrast: more) {
+        * {
+            scrollbar-color: var(--foreground) var(--background);
+        }
+    }
+
+    /* Chromium and Safari: ::-webkit-scrollbar takes an exact size, thinner than
+       `thin`, plus a hover color. It only applies while scrollbar-width and
+       scrollbar-color are `auto`, so reset them here. */
+    @supports selector(::-webkit-scrollbar) {
+        * {
+            scrollbar-width: auto;
+            scrollbar-color: auto;
+        }
+        *::-webkit-scrollbar {
+            width: var(--scrollbar-size);
+            height: var(--scrollbar-size);
+        }
+        *::-webkit-scrollbar-track,
+        *::-webkit-scrollbar-corner {
+            background: var(--scrollbar-track);
+        }
+        *::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 9999px;
+        }
+        *::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-thumb-hover);
+        }
+        @media (prefers-contrast: more) {
+            *::-webkit-scrollbar-thumb,
+            *::-webkit-scrollbar-thumb:hover {
+                background: var(--foreground);
+            }
+        }
+    }
+
     html,
     body,
     #root {

@@ -8,6 +8,7 @@ export function createNewNote(props?: Partial<Note>): Note {
     title: props?.title ?? "Untitled",
     content: INITIAL_EDITOR_STATE,
     searchContent: "",
+    properties: props?.properties ?? [],
     createdAt: props?.createdAt ?? new Date().toISOString(),
     updatedAt: props?.updatedAt ?? new Date().toISOString(),
     deletedAt: props?.deletedAt ?? null,

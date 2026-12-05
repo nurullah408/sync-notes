@@ -37,6 +37,7 @@ model Note {
   updatedAt     DateTime  @updatedAt
   isDeleted     Boolean   @default(false)
   deletedAt     DateTime?
+  properties    Json      @default("[]")
 
   // Relations
   folderId String?

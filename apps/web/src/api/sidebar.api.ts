@@ -1,5 +1,5 @@
 import { BASE_URL } from "@/constants";
-import { apiClient } from "@/lib/api-client";
+import { apiClient, readJson } from "@/lib/api-client";
 import type { Folder } from "@/types/entities/Folder";
 import type { NoteMeta } from "@/types/entities/Note";
 import type { ApiResponse } from "@/types/response/ApiResponse";
@@ -11,5 +11,5 @@ export async function getSidebar(): Promise<
   if (!response.ok) {
     throw new Error(`Failed to fetch sidebar`);
   }
-  return response.json();
+  return readJson<ApiResponse<{ notes: NoteMeta[]; folders: Folder[] }>>(response);
 }

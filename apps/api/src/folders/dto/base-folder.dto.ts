@@ -31,5 +31,5 @@ export class BaseFolderDto {
   @IsOptional()
   @IsDate()
   @Type(() => Date)
-  deletedAt: Date | null;
+  deletedAt!: Date | null;
 }

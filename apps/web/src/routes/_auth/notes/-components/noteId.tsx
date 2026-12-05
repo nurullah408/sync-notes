@@ -12,6 +12,7 @@ import { getNote } from "@/api/notes.api";
 import { useNoteMutations } from "../-hooks/useNoteMutation";
 import NoteHeader from "./NoteHeader";
 import NoteLoader from "./NoteLoader";
+import { NoteProperties } from "./NoteProperties";
 
 export function Note() {
     const params = useParams({ from: "/_auth/notes/$noteId" });
@@ -28,7 +29,7 @@ export function Note() {
 
     const note = data?.data;
 
-    const updateNoteTitle = useDebouncedCallback(async (title: string) => {
+    const updateNoteTitle = useDebouncedCallback((title: string) => {
         updateNoteMutation.mutate({
             id: params.noteId,
             title,
@@ -37,7 +38,7 @@ export function Note() {
     }, 500);
 
     const updateNoteContent = useDebouncedCallback(
-        async (editorState: EditorState) => {
+        (editorState: EditorState) => {
             const { json, textContent } = editorState.read(() => {
                 const root = $getRoot();
                 const json = root.isEmpty()
@@ -51,7 +52,7 @@ export function Note() {
                 content: json,
                 searchContent: textContent,
                 updatedAt: new Date().toISOString(),
-            } as Note);
+            });
         },
         500,
     );
@@ -82,39 +83,64 @@ export function Note() {
     }
 
     return (
-        <div className="px-4 pt-2 border rounded h-full w-full">
+        // The whole pane is the one scroll container (as in Notion): the scrollbar
+        // sits on its right edge; properties and editor scroll under the pinned
+        // header + title.
+        <div className="px-4 border rounded h-full w-full flex flex-col overflow-y-auto overflow-x-hidden overscroll-contain">
             <title>{`${note?.title || "Untitled"} | Sync Notes`}</title>
-            <NoteHeader
-                onOpenSearch={onOpenSearch}
-                isPending={updateNoteMutation.isPending}
-                isError={updateNoteMutation.isError}
-            />
-            <div className="relative flex flex-col gap-2 h-full overflow-hidden">
-                <label htmlFor="noteTitle" className="sr-only">
-                    Note Title:
-                </label>
-                <input
-                    key={`${params.noteId}-${note ? "new" : "old"}`}
-                    name="noteTitle"
-                    className="px-8 text-3xl my-2 w-full border-none underline font-extrabold focus:outline-none"
-                    type="text"
-                    placeholder="Untitled"
-                    defaultValue={title}
-                    onChange={onChangeTitle}
+            {/* Header and title, pinned together while the page scrolls under them
+                (one block, so the title needs no hardcoded offset). Owns the top
+                padding, so scrolled content can't show through a strip above it;
+                pb-2 keeps the title's bottom margin inside the background. */}
+            <div className="sticky top-0 z-(--z-sticky) bg-background pt-2 pb-2">
+                <NoteHeader
+                    onOpenSearch={onOpenSearch}
+                    isPending={updateNoteMutation.isPending}
+                    isError={updateNoteMutation.isError}
                 />
-                <h3 className="px-8 text-sm font-semibold text-gray-600">
-                    Last updated on{" "}
-                    <span className="italic text-sm">
-                        {note?.updatedAt
-                            ? new Date(note.updatedAt).toLocaleString()
-                            : ""}
-                    </span>
-                </h3>
-                <div className="h-[80%] rounded-lg overflow-y-auto overflow-x-hidden">
+                {/* Same reading column as the content below; the header row
+                    above stays full width. */}
+                <div className="mx-auto w-full max-w-editor">
+                    <label htmlFor="noteTitle" className="sr-only">
+                        Note Title:
+                    </label>
+                    <input
+                        key={`${params.noteId}-${note ? "new" : "old"}`}
+                        id="noteTitle"
+                        name="noteTitle"
+                        className="px-8 text-3xl my-2 w-full border-none font-extrabold focus:outline-none"
+                        type="text"
+                        placeholder="Untitled"
+                        defaultValue={title}
+                        onChange={onChangeTitle}
+                    />
+                </div>
+            </div>
+            {/* Not a scroll container: grows with its content so the pane scrolls.
+                A fixed reading width (--container-editor), centred: when the
+                sidebar collapses the pane widens but the text keeps its width, so
+                lines never re-wrap; the column just glides to the new centre. */}
+            <div className="relative mx-auto flex w-full max-w-editor flex-1 flex-col gap-2">
+                {note && (
+                    <NoteProperties
+                        // Rows hold local drafts; remount per note so they reset.
+                        key={note.id}
+                        noteId={note.id}
+                        createdAt={note.createdAt}
+                        properties={note.properties}
+                        save={updateNoteMutation.mutate}
+                    />
+                )}
+                <hr />
+                {/* Grows with its content (fills the space when short). No vertical
+                    overflow here: a scroll container in a flex column gets
+                    min-height 0 and shrinks, giving the editor its own scrollbar.
+                    `overflow-x-clip` clips sideways without becoming one. */}
+                <div className="flex-1 rounded-lg overflow-x-clip">
                     <Editor
                         // No `overflow-hidden` here: it clipped the ink of raised
                         // inline content (superscript) against the root's top edge.
-                        // Both axes are already clipped by this wrapper.
+                        // This wrapper clips x; the scrolling pane clips y.
                         className="px-8 w-full focus:outline-none"
                         placeholderClassName="absolute top-0 left-8 text-gray-400"
                         initialContent={content}

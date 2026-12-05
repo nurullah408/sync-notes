@@ -16,7 +16,7 @@ function RouteComponent() {
                     "px-4 py-4 border border-b justify-between bg-white shadow-lg"
                 }
             >
-                <div className="text-white size-10">
+                <div className="text-brand size-10">
                     <Link to="/">
                         <IconV1 className="w-full h-full" />
                     </Link>

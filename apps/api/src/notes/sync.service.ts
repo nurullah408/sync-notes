@@ -4,13 +4,31 @@ import { SyncChangesDto, ChangeRecordDto } from './dto/sync-changes.dto';
 import { UpstreamResult } from '@/types';
 import { Folder, Prisma as PrismaClient } from '@prisma/client';
 import { CreateFolderDto } from '@/folders/dto/create-folder.dto';
-import { plainToInstance } from 'class-transformer';
+import { ClassConstructor, plainToInstance } from 'class-transformer';
+import { validateOrReject } from 'class-validator';
 import { UpdateFolderDto } from '@/folders/dto/update-folder.dto';
 import { BaseFolderDto } from '@/folders/dto/base-folder.dto';
-import { BaseNoteDto } from './dto/base-note.dto';
 import { CreateNoteDto } from './dto/create-note.dto';
 import { UpdateNoteDto } from './dto/update-note.dto';
 import { NoteWhereUniqueInput } from '../../generated/prisma/models';
+import { toPropertiesJson } from './utils/properties-json';
+
+/**
+ * Change-record payloads arrive as a JSON string, so the global ValidationPipe
+ * never sees their contents. Apply the same rules here: transform, strip
+ * undeclared keys, and reject invalid payloads before they reach the database.
+ */
+async function toValidatedDto<T extends object>(
+  cls: ClassConstructor<T>,
+  payload: unknown,
+): Promise<T> {
+  const dto = plainToInstance(cls, payload);
+  await validateOrReject(dto, {
+    whitelist: true,
+    forbidUnknownValues: true,
+  });
+  return dto;
+}
 
 @Injectable()
 export class SyncService {
@@ -106,20 +124,24 @@ export class SyncService {
     const serverTime = new Date();
     const processedChangeIds: number[] = [];
 
-    // Apply all incoming change records in a single transaction
-    await this.prisma.$transaction(async (tx) => {
-      for (const change of dto.changes) {
-        try {
-          const payload = JSON.parse(change.payload) as unknown;
+    // One transaction per record, never one for the batch: in Postgres a failed
+    // statement aborts its transaction, so with a shared one every later record
+    // failed too, and COMMIT silently rolled back the records already
+    // acknowledged (the client then dropped edits that were never stored).
+    // A record is acknowledged only once its own transaction has committed.
+    for (const change of dto.changes) {
+      try {
+        const payload = JSON.parse(change.payload) as unknown;
 
+        await this.prisma.$transaction(async (tx) => {
           if (change.changeEntityType === 'folder') {
             let folderDto: BaseFolderDto | null = null;
             switch (change.changeOperation) {
               case 'create':
-                folderDto = plainToInstance(CreateFolderDto, payload);
+                folderDto = await toValidatedDto(CreateFolderDto, payload);
                 break;
               case 'update':
-                folderDto = plainToInstance(UpdateFolderDto, payload);
+                folderDto = await toValidatedDto(UpdateFolderDto, payload);
                 break;
               default:
                 folderDto = null;
@@ -132,37 +154,26 @@ export class SyncService {
               serverTime,
             );
           } else if (change.changeEntityType === 'note') {
-            let noteDto: BaseNoteDto | null = null;
-            switch (change.changeOperation) {
-              case 'create':
-                noteDto = plainToInstance(CreateNoteDto, payload);
-                break;
-              case 'update':
-                noteDto = plainToInstance(UpdateNoteDto, payload);
-                break;
-              default:
-                noteDto = null;
-            }
             await this.applyNoteChangeRecord(
               tx,
               userId,
               change,
-              noteDto,
+              payload,
               serverTime,
             );
           }
+        });
 
-          if (change.id !== undefined) {
-            processedChangeIds.push(change.id);
-          }
-        } catch (err) {
-          this.logger.error(
-            `Failed to apply change record ${change.id} (${change.changeEntityType}/${change.changeOperation}/${change.entityId})`,
-            err,
-          );
+        if (change.id !== undefined) {
+          processedChangeIds.push(change.id);
         }
+      } catch (err) {
+        this.logger.error(
+          `Failed to apply change record ${change.id} (${change.changeEntityType}/${change.changeOperation}/${change.entityId})`,
+          err,
+        );
       }
-    });
+    }
 
     // No upstream reconciliation needed — change records are applied directly.
     // No entities were "processed" in the old sense (they were applied, not skipped).
@@ -211,17 +222,20 @@ export class SyncService {
     tx: PrismaClient.TransactionClient,
     userId: number,
     change: ChangeRecordDto,
-    payload: BaseNoteDto | null,
+    rawPayload: unknown,
     serverTime: Date,
   ) {
     switch (change.changeOperation) {
       case 'create': {
-        if (!payload?.content) {
+        const payload = await toValidatedDto(CreateNoteDto, rawPayload);
+        if (!payload.content) {
           throw new Error('Note content is required for create operations.');
         }
+        const { id: _payloadId, properties, ...fields } = payload;
         await tx.note.create({
           data: {
-            ...payload,
+            ...fields,
+            ...(properties ? { properties: toPropertiesJson(properties) } : {}),
             id: change.entityId,
             userId,
           },
@@ -229,19 +243,22 @@ export class SyncService {
         break;
       }
       case 'update': {
-        if (!payload?.content) {
-          throw new Error('Note content needed to update operations.');
-        }
+        // Partial, like PATCH: only the fields sent are validated and written,
+        // so a properties-only edit needs no content (an empty one still fails).
+        const payload = await toValidatedDto(UpdateNoteDto, rawPayload);
         const existing = await tx.note.findUnique({
           where: { id: change.entityId },
           select: { id: true, userId: true },
         });
         if (!existing || existing.userId !== userId) return;
 
+        // `change.entityId` identifies the note; a payload `id` must never rewrite it.
+        const { id: _payloadId, properties, ...fields } = payload;
         await tx.note.update({
           where: { id: change.entityId },
           data: {
-            ...payload,
+            ...fields,
+            ...(properties ? { properties: toPropertiesJson(properties) } : {}),
             userId,
           },
         });

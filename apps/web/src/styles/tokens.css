@@ -148,6 +148,14 @@
     --border: var(--color-neutral-200);
     --input: var(--color-neutral-300);
     --ring: var(--color-brand-500);
+    /* Scrollbars (global base rule in index.css). The track is transparent, so
+       the thumb must reach 3:1 against --background: neutral-500 = 4.73:1 here
+       (neutral-400 is only 2.59:1). */
+    --scrollbar-thumb: var(--color-neutral-500);
+    --scrollbar-thumb-hover: var(--color-neutral-600);
+    --scrollbar-track: transparent;
+    /* Chromium/Safari only (::-webkit-scrollbar); Firefox's thinnest is `thin`. */
+    --scrollbar-size: 6px;
 
     /* shadcn sidebar */
     --sidebar: var(--color-neutral-50);
@@ -213,6 +221,10 @@
     --border: var(--color-neutral-800);
     --input: var(--color-neutral-700);
     --ring: var(--color-brand-400);
+    /* neutral-500 = 4.18:1 against neutral-950 (neutral-600 is only 2.61:1). */
+    --scrollbar-thumb: var(--color-neutral-500);
+    --scrollbar-thumb-hover: var(--color-neutral-400);
+    --scrollbar-track: transparent;
 
     --sidebar: var(--color-neutral-900);
     --sidebar-foreground: var(--color-neutral-100);
@@ -252,6 +264,9 @@
    4. UTILITY MAPPING: shadcn names and brand/status/component colors
    ========================================================================= */
 @theme inline {
+    --color-scrollbar-thumb: var(--scrollbar-thumb);
+    --color-scrollbar-thumb-hover: var(--scrollbar-thumb-hover);
+    --color-scrollbar-track: var(--scrollbar-track);
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-card: var(--card);

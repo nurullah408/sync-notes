@@ -8,7 +8,7 @@ describe('SidebarController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [SidebarController],
-      providers: [SidebarService],
+      providers: [{ provide: SidebarService, useValue: {} }],
     }).compile();
 
     controller = module.get<SidebarController>(SidebarController);

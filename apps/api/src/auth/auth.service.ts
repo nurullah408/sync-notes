@@ -202,9 +202,7 @@ export class AuthService {
         id: userId,
       },
     });
-    if (!result) {
-      throw new HttpException('Not found', HttpStatus.NOT_FOUND);
-    }
+    // No user → Prisma throws P2025 → 404 via PrismaExceptionFilter.
     return result;
   }
 

@@ -1,5 +1,5 @@
 import { BASE_URL } from "@/constants";
-import { apiClient } from "@/lib/api-client";
+import { apiClient, readJson } from "@/lib/api-client";
 import type { Note } from "@/types/entities/Note";
 import type { SearchNoteResult } from "@/types/NoteSearchResult";
 import type { GetNoteParams } from "@/types/requests/notes";
@@ -12,7 +12,7 @@ export async function getNote({
   if (!response.ok) {
     throw new Error(`Failed to fetch note. Status: ${response.status}`);
   }
-  return response.json();
+  return readJson<ApiResponse<Note>>(response);
 }
 
 export async function searchNotes(
@@ -24,10 +24,12 @@ export async function searchNotes(
   if (!response.ok) {
     throw new Error("Failed to fetch notes");
   }
-  return response.json();
+  return readJson<ApiResponse<SearchNoteResult[]>>(response);
 }
 
-export async function createNote(body: Partial<Note> & { id: string }) {
+export async function createNote(
+  body: Partial<Note> & { id: string },
+): Promise<ApiResponse<Note>> {
   const response = await apiClient(`${BASE_URL}/notes`, {
     method: "POST",
     body: JSON.stringify(body),
@@ -35,7 +37,7 @@ export async function createNote(body: Partial<Note> & { id: string }) {
   if (!response.ok) {
     throw new Error("Failed to create note");
   }
-  return response.json();
+  return readJson<ApiResponse<Note>>(response);
 }
 
 export async function updateNote(
@@ -48,7 +50,7 @@ export async function updateNote(
   if (!response.ok) {
     throw new Error(`Failed to update note`);
   }
-  return response.json();
+  return readJson<ApiResponse<Note>>(response);
 }
 
 export async function deleteNote(id: string): Promise<ApiResponse<null>> {
@@ -58,5 +60,5 @@ export async function deleteNote(id: string): Promise<ApiResponse<null>> {
   if (!response.ok) {
     throw new Error("Failed to delete note");
   }
-  return response.json();
+  return readJson<ApiResponse<null>>(response);
 }

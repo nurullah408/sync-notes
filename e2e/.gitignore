@@ -1,0 +1,5 @@
+.auth/
+.web-dist/
+test-results/
+playwright-report/
+blob-report/

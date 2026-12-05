@@ -28,7 +28,7 @@ export class UpdateFolderDto extends PartialType(BaseFolderDto) {
 
   @IsOptional()
   @Type(() => Date)
-  deletedAt: Date;
+  deletedAt!: Date;
 
   @IsBoolean()
   isDeleted!: boolean;

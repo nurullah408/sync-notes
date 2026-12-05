@@ -27,7 +27,7 @@ function Index() {
     const onCreateNewNote = async () => {
         const newNote = createNewNote();
         await createNote(newNote);
-        navigate({ to: `/notes/$noteId`, params: { noteId: newNote.id } });
+        await navigate({ to: `/notes/$noteId`, params: { noteId: newNote.id } });
     };
 
     return (

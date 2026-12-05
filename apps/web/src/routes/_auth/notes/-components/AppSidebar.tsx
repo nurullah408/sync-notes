@@ -60,7 +60,7 @@ export function AppSidebar() {
     const onCreateNewNote = async () => {
         const note = createNewNote();
         await createNoteMutation.mutateAsync(note);
-        navigate({ to: `/notes/$noteId`, params: { noteId: note.id } });
+        await navigate({ to: `/notes/$noteId`, params: { noteId: note.id } });
     };
 
     const onCreateNewFolder = async () => {
@@ -87,10 +87,11 @@ export function AppSidebar() {
                 if (notes && notes.length > 1) {
                     currentIndex = notes.findIndex((n) => n.id === itemId);
                     if (currentIndex !== -1) {
-                        nextNoteId =
+                        const candidate =
                             currentIndex === notes.length - 1
-                                ? notes[currentIndex - 1].id
-                                : notes[currentIndex + 1].id;
+                                ? notes[currentIndex - 1]
+                                : notes[currentIndex + 1];
+                        if (candidate) nextNoteId = candidate.id;
                     }
                 }
             }
@@ -108,7 +109,7 @@ export function AppSidebar() {
             return;
         } else {
             await deleteFolderMutation.mutateAsync(itemId);
-            let noteId = location.pathname.split("/").reverse()[0];
+            const noteId = location.pathname.split("/").reverse()[0];
             const inFolder = notes.find(
                 (n) => n.id === noteId && n.folderId === itemId,
             );
@@ -119,7 +120,12 @@ export function AppSidebar() {
                 if (nextNoteIndex === -1) {
                     await navigate({ to: "/notes" });
                 } else {
-                    nextNoteId = notes[nextNoteIndex].id;
+                    const nextNote = notes[nextNoteIndex];
+                    if (!nextNote) {
+                        await navigate({ to: "/notes" });
+                        return;
+                    }
+                    nextNoteId = nextNote.id;
                     await navigate({
                         to: "/notes/$noteId",
                         params: { noteId: nextNoteId },
@@ -137,7 +143,7 @@ export function AppSidebar() {
         if (isLoading || !data) return [];
         const { notes, folders } = data.data;
         return buildFlatList(notes, folders, collapsedFolders);
-    }, [data, collapsedFolders]);
+    }, [data, collapsedFolders, isLoading]);
 
     return (
         <Sidebar>
@@ -224,6 +230,7 @@ export function AppSidebar() {
                                   />
                               );
                           }
+                          return null;
                       })}
             </SidebarContent>
         </Sidebar>

@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import IconV1 from "@/assets/variant-1.svg?react";
 import { ApiError } from "@/lib/ApiError";
+import { readJson, type ApiErrorBody } from "@/lib/api-client";
 
 type ZFormValues = z.infer<typeof loginSchema>;
 
@@ -44,14 +45,14 @@ export function Login() {
             });
 
             if (!result.ok) {
-                const errorBody = await result.json();
+                const errorBody = await readJson<ApiErrorBody>(result);
                 throw new ApiError(
                     result.status,
-                    errorBody?.message ?? "Something went wrong.",
+                    errorBody.message ?? "Something went wrong.",
                 );
             }
 
-            return result.json();
+            return readJson<unknown>(result);
         },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["auth"] });
@@ -65,7 +66,7 @@ export function Login() {
         onError: (error) => {
             if (error instanceof ApiError && error.statusCode === 403) {
                 const email = form.getValues("email");
-                router.navigate({
+                void router.navigate({
                     to: "/verify-email",
                     search: { email },
                 });
@@ -90,7 +91,7 @@ export function Login() {
     return (
         <div className="h-full w-full flex flex-col">
             <Header className={"px-4 py-4 border border-b justify-between"}>
-                <div className="text-white size-10">
+                <div className="text-brand size-10">
                     <Link to="/">
                         <IconV1 className="w-full h-full" />
                     </Link>

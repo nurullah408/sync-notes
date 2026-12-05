@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "pnpm --filter @sync-notes/shared build && pnpm build:prod",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

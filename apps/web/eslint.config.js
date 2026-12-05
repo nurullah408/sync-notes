@@ -6,21 +6,45 @@ import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["dist"]),
+  globalIgnores(["dist", "src/routeTree.gen.ts"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
       js.configs.recommended,
-      tseslint.configs.recommended,
+      // Type-aware rules: catches floating promises, misused awaits,
+      // unnecessary assertions, unsafe `any` flow, etc.
+      tseslint.configs.recommendedTypeChecked,
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
     ],
     languageOptions: {
       globals: globals.browser,
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
     rules: {
       "react-refresh/only-export-components": "off",
-      "allExceptWhileTrue" : "on",
+      // Destructuring a key out only to omit it (`const { id: _id, ...patch } = v`)
+      // is intentional; the rule option exists for exactly this pattern.
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { ignoreRestSiblings: true },
+      ],
+      // TanStack Router signals redirects by throwing a Redirect instance,
+      // not an Error. Allowlist that type instead of blanket-ignoring throws.
+      "@typescript-eslint/only-throw-error": [
+        "error",
+        { allow: [{ from: "package", package: "@tanstack/router-core", name: "Redirect" }] },
+      ],
+      // React types event props as returning void. Async handlers are safe
+      // there (React ignores the returned promise), so only the attribute
+      // check is relaxed; arguments/returns/variables stay enforced.
+      "@typescript-eslint/no-misused-promises": [
+        "error",
+        { checksVoidReturn: { attributes: false } },
+      ],
     },
   },
 ]);

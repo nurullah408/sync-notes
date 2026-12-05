@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { Prisma } from '../prisma/prisma.service';
 import { SidebarService } from './sidebar.service';
 
 describe('SidebarService', () => {
@@ -6,7 +7,7 @@ describe('SidebarService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [SidebarService],
+      providers: [SidebarService, { provide: Prisma, useValue: {} }],
     }).compile();
 
     service = module.get<SidebarService>(SidebarService);

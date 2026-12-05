@@ -114,23 +114,22 @@ describe('NotesService', () => {
   });
 
   describe('remove', () => {
-    it('Should delete a note belonging to a user', async () => {
-      const deletedNote = { id: 'note-1', userId: 123 };
-      mockPrisma.note.delete.mockResolvedValue(deletedNote);
+    it('Should soft-delete a note belonging to a user', async () => {
+      const deletedNote = { id: 'note-1', userId: 123, isDeleted: true };
+      mockPrisma.note.update.mockResolvedValue(deletedNote);
 
       const result = await service.remove(123, 'note-1');
 
       expect(result).toEqual(deletedNote);
-      expect(mockPrisma.note.delete).toHaveBeenCalledWith({
-        where: {
-          userId: 123,
-          id: 'note-1',
-        },
+      expect(mockPrisma.note.delete).not.toHaveBeenCalled();
+      expect(mockPrisma.note.update).toHaveBeenCalledWith({
+        where: { userId: 123, id: 'note-1' },
+        data: { isDeleted: true, deletedAt: expect.any(String) as string },
       });
     });
 
     it('Should propagate an error if prisma cannot delete a note', async () => {
-      mockPrisma.note.delete.mockRejectedValue(new Error('Database Error'));
+      mockPrisma.note.update.mockRejectedValue(new Error('Database Error'));
       await expect(service.remove(123, 'note-2')).rejects.toThrow(
         'Database Error',
       );

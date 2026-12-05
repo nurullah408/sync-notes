@@ -4,7 +4,7 @@ import { create } from "zustand";
 
 type GlobalState = {
   activeModal: ModalType | null;
-  modalProps: unknown | null;
+  modalProps: unknown;
 };
 
 type StoreActions = {

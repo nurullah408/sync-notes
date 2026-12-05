@@ -6,8 +6,6 @@ import {
     $isRangeSelection,
     type EditorState,
     type LexicalEditor,
-    type RootNode,
-    type TextNode,
 } from "lexical";
 import { DEFAULT_FORMATS, EMPTY_CONTENT } from "../constants";
 import {
@@ -20,19 +18,18 @@ import { $createCodeNode } from "@lexical/code";
 
 export function getTextPreview(jsonSting: string, maxLength = 120): string {
     try {
-        const parsed = JSON.parse(jsonSting);
+        const parsed: unknown = JSON.parse(jsonSting);
         let text = "";
-        const extractText = (node: RootNode | TextNode) => {
-            if ("text" in node) {
+        const extractText = (node: unknown) => {
+            if (typeof node !== "object" || node === null) return;
+            if ("text" in node && typeof node.text === "string") {
                 text += node.text;
             }
-            if ("children" in node) {
-                (node?.children as (RootNode | TextNode)[]).forEach(
-                    extractText,
-                );
+            if ("children" in node && Array.isArray(node.children)) {
+                node.children.forEach(extractText);
             }
         };
-        extractText(parsed.root);
+        extractText(parsed);
         const result = text.trim();
         return result.length > maxLength
             ? result.slice(0, maxLength) + "..."
@@ -46,15 +43,6 @@ export function getTextPreview(jsonSting: string, maxLength = 120): string {
 
 export function escapeRegExp(str: string): string {
     return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-export function sameFormats(
-    a: typeof DEFAULT_FORMATS,
-    b: typeof DEFAULT_FORMATS,
-) {
-    return (Object.keys(a) as (keyof typeof DEFAULT_FORMATS)[]).every(
-        (k) => a[k] === b[k],
-    );
 }
 
 export function readFormats(editorState: EditorState) {

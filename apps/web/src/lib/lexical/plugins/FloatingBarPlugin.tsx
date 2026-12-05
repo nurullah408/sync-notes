@@ -7,6 +7,7 @@ import {
     $getSelection,
     $isRangeSelection,
     FORMAT_TEXT_COMMAND,
+    type EditorState,
     type UpdateListener,
 } from "lexical";
 import {
@@ -22,33 +23,37 @@ import {
     Superscript,
     Underline,
 } from "lucide-react";
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    useSyncExternalStore,
-} from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { readFormats, sameFormats } from "../utils";
+import { readFormats } from "../utils";
+
+const EMPTY_FORMATS = DEFAULT_FORMATS;
 
 function useGetTextFormats() {
     const [editor] = useLexicalComposerContext();
 
-    const [formats, setFormats] = useState(DEFAULT_FORMATS);
+    const subscribe = useCallback(
+        (onChange: UpdateListener) => editor.registerUpdateListener(onChange),
+        [editor],
+    );
 
-    useEffect(() => {
-        const initial = readFormats(editor.getEditorState());
-        setFormats((prev) => (sameFormats(prev, initial) ? prev : initial));
-        return editor.registerUpdateListener(({ editorState }) => {
-            const nextFormats = readFormats(editorState);
-            setFormats((prev) =>
-                sameFormats(prev, nextFormats) ? prev : nextFormats,
-            );
-        });
-    }, [editor]);
+    // `readFormats` builds a new object on every call, so the snapshot is cached
+    // per editor state. `getEditorState()` returns a new object per commit, which
+    // makes it a stable cache key between renders.
+    const snapshotRef = useRef<{
+        state: EditorState | null;
+        formats: typeof EMPTY_FORMATS;
+    }>({ state: null, formats: EMPTY_FORMATS });
 
-    return formats;
+    const getSnapshot = () => {
+        const state = editor.getEditorState();
+        if (snapshotRef.current.state !== state) {
+            snapshotRef.current = { state, formats: readFormats(state) };
+        }
+        return snapshotRef.current.formats;
+    };
+
+    return useSyncExternalStore(subscribe, getSnapshot, () => EMPTY_FORMATS);
 }
 
 function useHasTextSelection(): boolean {

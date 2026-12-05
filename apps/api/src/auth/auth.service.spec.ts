@@ -11,7 +11,6 @@ import type { Response } from 'express';
 describe('AuthService', () => {
   let service: AuthService;
   let prisma: Prisma;
-  let mailService: MailService;
 
   const mockPrismaService = {
     user: {
@@ -26,7 +25,7 @@ describe('AuthService', () => {
   };
 
   const mockMailService = {
-    send: jest.fn(),
+    sendVerificationEmail: jest.fn().mockResolvedValue(undefined),
   };
 
   beforeEach(async () => {
@@ -51,7 +50,6 @@ describe('AuthService', () => {
 
     service = module.get<AuthService>(AuthService);
     prisma = module.get<Prisma>(Prisma);
-    mailService = module.get<MailService>(MailService);
     jest.clearAllMocks();
   });
 
@@ -67,12 +65,23 @@ describe('AuthService', () => {
         name: 'Test User',
       };
 
+      mockPrismaService.user.findUnique.mockResolvedValue(null);
       mockPrismaService.user.create.mockResolvedValue({ id: 1, ...dto });
 
       const result = await service.create(dto);
 
-      expect(prisma.user.create).toHaveBeenCalled();
-
+      expect(prisma.user.create).toHaveBeenCalledTimes(1);
+      const [{ data }] = mockPrismaService.user.create.mock.calls[0] as [
+        { data: { email: string; password_hash: string; otpCode: string } },
+      ];
+      // Stored hashed, never as given.
+      expect(data.password_hash).not.toBe(dto.password);
+      expect(await bcrypt.compare(dto.password, data.password_hash)).toBe(true);
+      // The emailed code is the one stored for verification.
+      expect(mockMailService.sendVerificationEmail).toHaveBeenCalledWith(
+        dto.email,
+        data.otpCode,
+      );
       expect(result?.message).toEqual('Verification email sent');
     });
   });

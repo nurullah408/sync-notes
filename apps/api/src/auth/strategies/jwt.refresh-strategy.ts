@@ -20,7 +20,8 @@ export class JwtRefreshStrategy extends PassportStrategy(
     });
   }
 
-  async validate(req: Request, payload: JwtPayload): Promise<RequestUser> {
+  // Passport accepts a synchronous `validate`; there is nothing to await.
+  validate(req: Request, payload: JwtPayload): RequestUser {
     const refreshToken = req.cookies?.refresh_token as string;
 
     if (!refreshToken) {

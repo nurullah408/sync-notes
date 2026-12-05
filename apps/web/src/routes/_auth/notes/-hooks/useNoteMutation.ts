@@ -98,13 +98,17 @@ export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
         },
         onSuccess: (response, variables) => {
             // Reconcile the cache with the server's authoritative response.
-            queryClient.setQueryData(
+            // The cache holds the ApiResponse wrapper; the note is `data`.
+            queryClient.setQueryData<ApiResponse<Note>>(
                 QUERY_KEYS.notesDetail(variables.id),
                 (old) =>
                     old
                         ? {
                               ...old,
-                              updatedAt: response.data.updatedAt,
+                              data: {
+                                  ...old.data,
+                                  updatedAt: response.data.updatedAt,
+                              },
                           }
                         : old,
             );
@@ -130,7 +134,9 @@ export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
                 );
 
             //Sidebar Update
-            if (variables.folderId !== undefined) {
+            // A local keeps the narrowing inside the updater callback.
+            const { folderId } = variables;
+            if (folderId !== undefined) {
                 queryClient.setQueryData<ApiResponse<SidebarData>>(
                     sidebarQueryKey,
                     (old) => {
@@ -144,7 +150,7 @@ export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
                                     note.id === variables.id
                                         ? {
                                               ...note,
-                                              foldeId: variables.folderId,
+                                              folderId,
                                           }
                                         : note,
                                 ),
@@ -170,10 +176,18 @@ export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
         },
         onSuccess: (response, variables) => {
             // Reconcile the cache with the server's authoritative response.
-            queryClient.setQueryData(
+            queryClient.setQueryData<ApiResponse<Note>>(
                 QUERY_KEYS.notesDetail(variables.id),
                 (old) =>
-                    old ? { ...old, folderId: response.data.folderId } : old,
+                    old
+                        ? {
+                              ...old,
+                              data: {
+                                  ...old.data,
+                                  folderId: response.data.folderId,
+                              },
+                          }
+                        : old,
             );
         },
     });

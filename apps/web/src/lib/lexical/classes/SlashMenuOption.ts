@@ -1,8 +1,8 @@
 import { MenuOption } from "@lexical/react/LexicalTypeaheadMenuPlugin";
 
 export class SlashMenuOption extends MenuOption {
-  title: string;
-  icon?: React.JSX.Element;
+  // `declare` narrows the inherited property without shadowing it at runtime.
+  declare title: string;
   onSelect: (queryString: string) => void;
 
   constructor(
@@ -12,7 +12,7 @@ export class SlashMenuOption extends MenuOption {
   ) {
     super(title);
     this.title = title;
-    this.icon = icon;
+    if (icon) this.icon = icon;
     this.onSelect = options.onSelect;
   }
 }

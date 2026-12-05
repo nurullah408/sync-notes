@@ -68,7 +68,7 @@ export function FolderRow({
         inputRef.current?.focus();
     };
 
-    const onChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const onChange = (event: ChangeEvent<HTMLInputElement>) => {
         event.preventDefault();
         setName(event.currentTarget.value);
     };
@@ -82,7 +82,7 @@ export function FolderRow({
 
     const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key === "Enter") {
-            handleSave();
+            void handleSave();
             return;
         }
         if (event.key === "Escape") {

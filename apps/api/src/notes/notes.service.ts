@@ -7,15 +7,19 @@ import { CreateNoteDto } from './dto/create-note.dto';
 import { UpdateNoteDto } from './dto/update-note.dto';
 import { Prisma } from '../prisma/prisma.service';
 import { SearchNoteResult } from '@/types';
+import { toPropertiesJson } from './utils/properties-json';
 
 @Injectable()
 export class NotesService {
   constructor(private prisma: Prisma) {}
 
   async create(userId: number, createNoteDto: CreateNoteDto) {
+    const { properties, ...fields } = createNoteDto;
     const note = await this.prisma.note.create({
       data: {
-        ...createNoteDto,
+        ...fields,
+        // Absent → the column default ("[]").
+        ...(properties ? { properties: toPropertiesJson(properties) } : {}),
         userId,
       },
     });
@@ -52,21 +56,22 @@ export class NotesService {
     return note;
   }
 
+  // A missing or other user's note makes Prisma throw P2025, which
+  // PrismaExceptionFilter turns into a 404.
   async update(userId: number, id: string, updateNoteDto: UpdateNoteDto) {
+    // The route param identifies the note; a body `id` must never rewrite it.
+    const { id: _bodyId, properties, ...fields } = updateNoteDto;
     const updated = await this.prisma.note.update({
       where: {
         id,
         userId,
       },
       data: {
-        ...updateNoteDto,
+        ...fields,
+        ...(properties ? { properties: toPropertiesJson(properties) } : {}),
         version: { increment: 1 },
       },
     });
-
-    if (!updated) {
-      throw new NotFoundException(`Note with ${id} not found`);
-    }
 
     return updated;
   }
@@ -82,10 +87,6 @@ export class NotesService {
         deletedAt: new Date().toISOString(),
       },
     });
-
-    if (!deleted) {
-      throw new NotFoundException(`Note not found or not authorized`);
-    }
 
     return deleted;
   }
