@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { E2E } from '../env';
 import {
   addProperty,
   createNote,
@@ -109,11 +111,21 @@ test('an invalid URL is never saved and explains itself after blur', async ({ pa
 });
 
 test('with many properties the pane scrolls as one, with header and title pinned', async ({ page }) => {
-  // Enough rows to overflow the 720 px Desktop Chrome viewport.
+  // Enough rows to overflow the 720 px Desktop Chrome viewport. Stored through the
+  // API: this test is about layout, and 30 menu round-trips (adding is covered
+  // above) pushed it past the test timeout when the suite runs in parallel.
   const count = 30;
   const id = await createNote(page, 'Long property list');
-  for (let i = 0; i < count; i++) await addProperty(page, 'Text');
-  await expectStored(page, id, (note) => expect(note.properties).toHaveLength(count));
+  const properties = Array.from({ length: count }, (_, i) => ({
+    id: randomUUID(),
+    name: `Text ${i + 1}`,
+    type: 'text',
+    value: '',
+  }));
+  const response = await page.request.patch(`${E2E.apiUrl}/notes/${id}`, { data: { properties } });
+  expect(response.ok()).toBe(true);
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: `Text ${count}`, exact: true })).toBeVisible();
 
   const editor = page.locator('[contenteditable="true"]').first();
   const title = titleInput(page);
