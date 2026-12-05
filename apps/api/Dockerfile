@@ -42,4 +42,4 @@ WORKDIR /usr/src/app/apps/api
 
 EXPOSE 3000
 
-CMD ["node", "dist/src/main.js"]
+CMD ["sh", "-c","pnpm exec prisma migrate deploy && node dist/src/main.js"]
