@@ -68,7 +68,6 @@ export function OptionBadge({ option }: { option: SelectOption }) {
     );
 }
 
-/** Value editor for both `select` and `multiSelect`: pick, create, rename, recolor, delete. */
 export function SelectPropertyEditor({
     property,
     edit,
@@ -92,10 +91,14 @@ export function SelectPropertyEditor({
         const name = draft.trim();
         if (!name) return;
         const existing = options.find(
-            (o) => normalizePropertyName(o.name) === normalizePropertyName(name),
+            (o) =>
+                normalizePropertyName(o.name) === normalizePropertyName(name),
         );
         if (existing) {
-            edit((ps) => selectOption(ps, property.id, existing.id), "immediate");
+            edit(
+                (ps) => selectOption(ps, property.id, existing.id),
+                "immediate",
+            );
         } else if (!atLimit) {
             const option: SelectOption = {
                 id: crypto.randomUUID(),
@@ -149,7 +152,9 @@ export function SelectPropertyEditor({
                     )}
                 >
                     {selected.length > 0 ? (
-                        selected.map((o) => <OptionBadge key={o.id} option={o} />)
+                        selected.map((o) => (
+                            <OptionBadge key={o.id} option={o} />
+                        ))
                     ) : (
                         <span className="text-sm text-muted-foreground">
                             Empty
@@ -171,7 +176,9 @@ export function SelectPropertyEditor({
                     onKeyDown={onDraftKeyDown}
                     maxLength={PROPERTY_LIMITS.nameLength}
                     placeholder={
-                        atLimit ? "Search options" : "Search or create an option"
+                        atLimit
+                            ? "Search options"
+                            : "Search or create an option"
                     }
                     aria-label={`Search or create a ${property.name} option`}
                     className="px-3"
@@ -200,7 +207,9 @@ export function SelectPropertyEditor({
                                         <Input
                                             autoFocus
                                             defaultValue={option.name}
-                                            maxLength={PROPERTY_LIMITS.nameLength}
+                                            maxLength={
+                                                PROPERTY_LIMITS.nameLength
+                                            }
                                             aria-label="Option name"
                                             className="h-9 flex-1 px-3"
                                             onBlur={(e) =>
@@ -219,7 +228,8 @@ export function SelectPropertyEditor({
                                                     if (isCommitEnter(e)) {
                                                         rename(
                                                             option.id,
-                                                            e.currentTarget.value,
+                                                            e.currentTarget
+                                                                .value,
                                                         );
                                                     }
                                                 }
@@ -247,7 +257,9 @@ export function SelectPropertyEditor({
                                     )}
                                     <OptionMenu
                                         option={option}
-                                        onRename={() => setRenamingId(option.id)}
+                                        onRename={() =>
+                                            setRenamingId(option.id)
+                                        }
                                         onRecolor={(color) =>
                                             edit(
                                                 (ps) =>
@@ -288,7 +300,12 @@ type OptionMenuProps = {
     onDelete: () => void;
 };
 
-function OptionMenu({ option, onRename, onRecolor, onDelete }: OptionMenuProps) {
+function OptionMenu({
+    option,
+    onRename,
+    onRecolor,
+    onDelete,
+}: OptionMenuProps) {
     // Rename moves focus into an input; stop the menu from returning it to the trigger.
     const keepFocusRef = useRef(false);
 

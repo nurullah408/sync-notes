@@ -17,7 +17,6 @@ type NotePropertiesProps = {
     save: SaveNote;
 };
 
-/** Mount with `key={noteId}`: rows hold local drafts that must reset per note. */
 export function NoteProperties({
     noteId,
     createdAt,
@@ -42,7 +41,9 @@ export function NoteProperties({
                 />
             ))}
             <AddPropertyMenu
-                disabled={properties.length >= PROPERTY_LIMITS.propertiesPerNote}
+                disabled={
+                    properties.length >= PROPERTY_LIMITS.propertiesPerNote
+                }
                 onAdd={(type) =>
                     edit(
                         (ps) =>

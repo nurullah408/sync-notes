@@ -56,7 +56,7 @@ export function PropertyRow({
 
     return (
         <div className="group/property flex items-start gap-2">
-            <div className="flex w-44 shrink-0 items-start gap-1.5 text-muted-foreground">
+            <div className="flex w-44 shrink-0 items-start gap-1.5">
                 <Icon aria-hidden className="mt-2.5 size-3.5 shrink-0" />
                 <PropertyNameInput
                     property={property}
@@ -145,7 +145,7 @@ function PropertyNameInput({
                 aria-label="Property name"
                 aria-invalid={isDuplicate}
                 aria-describedby={isDuplicate ? errorId : undefined}
-                className="h-8 px-1 text-sm text-muted-foreground border-b-transparent hover:border-b-input"
+                className="h-8 px-1 text-sm text-foreground border-b-transparent hover:border-b-input"
             />
             {isDuplicate && (
                 <p id={errorId} className="px-1 text-xs text-destructive">
