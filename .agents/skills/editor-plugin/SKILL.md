@@ -15,11 +15,13 @@ step-by-step procedure for them.
 
 1. **Decide the anchoring model before writing code.**
 
-   | Need | Use |
-   | --- | --- |
-   | Opens from a real button the user can also reach by keyboard | `DropdownMenuTrigger` on that button |
-   | Follows the caret or a block, not a durable element | computed rect + `pointer-events-none` proxy trigger |
-   | Arbitrary panel with inputs | `Popover` (Radix `Popover.Anchor`) |
+    | Need                         | Use |
+    | ---------------------------- | --- |
+    | Opens from a real button the |
+
+can also reach by keyboard | `DropdownMenuTrigger` on that button |
+| Follows the caret or a block, not a durable element | computed rect + `pointer-events-none` proxy trigger |
+| Arbitrary panel with inputs | `Popover` (Radix `Popover.Anchor`) |
 
 2. **Open/close state**: one reducer-ish object in `useState`
    (`{ open, anchor, target }`), not several booleans. `anchor`/`target` must survive
@@ -36,25 +38,25 @@ step-by-step procedure for them.
 
 5. **Position with rAF + direct `style` writes.** Read the target rect once per frame:
 
-   ```ts
-   const schedule = () => {
-       if (frameRef.current !== null) return;
-       frameRef.current = requestAnimationFrame(() => {
-           frameRef.current = null;
-           const rect = el.getBoundingClientRect();
-           panel.style.top = `${rect.bottom + 4}px`;
-       });
-   };
-   ```
+    ```ts
+    const schedule = () => {
+        if (frameRef.current !== null) return;
+        frameRef.current = requestAnimationFrame(() => {
+            frameRef.current = null;
+            const rect = el.getBoundingClientRect();
+            panel.style.top = `${rect.bottom + 4}px`;
+        });
+    };
+    ```
 
-   Subscribe to `scroll` with `{ capture: true, passive: true }` (element scrolls don't
-   bubble), `resize`, and a `ResizeObserver` on the target — container reflow (collapsing the
-   sidebar) fires neither `window` event.
+    Subscribe to `scroll` with `{ capture: true, passive: true }` (element scrolls don't
+    bubble), `resize`, and a `ResizeObserver` on the target — container reflow (collapsing the
+    sidebar) fires neither `window` event.
 
 6. **Resolve the target through Lexical, not the DOM alone.**
    `editor.read(() => $getNearestNodeFromDOMNode(el))` also acts as an ownership check: it
    returns `null` for DOM owned by another editor instance. Use `el.closest("table")`-style
-   hit-testing; a rect scan over `querySelectorAll` picks the *outer* table for nested ones.
+   hit-testing; a rect scan over `querySelectorAll` picks the _outer_ table for nested ones.
 
 7. **Editor mutations**: `editor.update(() => …)`. Selection-based helpers
    (`$insertTableRowAtSelection`, `$setBlocksType`, …) move the caret to work — capture
@@ -81,7 +83,7 @@ Then, in the browser:
   `data-state="closed"` and `animation-name: exit` (Elements panel).
 - Click an item → it must actually run. If nothing happens, a `pointerdown` listener is
   eating the event before `onSelect`.
-- Short viewport (or devtools device mode): scroll *inside* the menu. It must scroll, not close.
+- Short viewport (or devtools device mode): scroll _inside_ the menu. It must scroll, not close.
 - Scroll the page while open: the page must not move (`modal` → RemoveScroll).
 - Rebuild and `grep` the class in `dist/assets/*.css` — Tailwind drops unknown utilities
   silently, so "looks like nothing happened" is usually a class that never compiled.

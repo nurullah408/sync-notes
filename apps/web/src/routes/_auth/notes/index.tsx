@@ -1,13 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Header } from "@/components/header";
 import { FilePlus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Note } from "@/types/entities/Note";
 import { useSidebarMutations } from "./-hooks/useSidebarMutations";
 import { createNewNote } from "@/lib/factories/notes.factory";
-import Profile from "@/components/Profile";
-import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
-import { cn } from "@/lib/utils";
+import NoteHeader from "./-components/NoteHeader";
 
 export const Route = createFileRoute("/_auth/notes/")({
     component: Index,
@@ -18,8 +15,6 @@ function Index() {
 
     const { createNoteMutation } = useSidebarMutations();
 
-    const { open, isMobile } = useSidebar();
-
     const createNote = async (note: Note) => {
         await createNoteMutation.mutateAsync(note);
     };
@@ -27,33 +22,16 @@ function Index() {
     const onCreateNewNote = async () => {
         const newNote = createNewNote();
         await createNote(newNote);
-        await navigate({ to: `/notes/$noteId`, params: { noteId: newNote.id } });
+        await navigate({
+            to: `/notes/$noteId`,
+            params: { noteId: newNote.id },
+        });
     };
 
     return (
         <div className="[view-transition-name:main-content] w-full h-full flex flex-col overflow-hidden bg-background">
             {/* Dynamic Header Toolbar Row */}
-            <Header className="justify-between border-b px-6 shrink-0 h-16 bg-white dark:bg-zinc-900">
-                <div className="flex items-center gap-1">
-                    <div
-                        className={cn(
-                            "flex gap-1 items-center rounded-xl",
-                            !isMobile &&
-                                open &&
-                                "invisible pointer-events-none",
-                        )}
-                    >
-                        <SidebarTrigger />
-                    </div>
-                    <h4 className="text-sm font-bold text-muted-foreground">
-                        Sync Notes
-                    </h4>
-                </div>
-                <div>
-                    <Profile />
-                </div>
-            </Header>
-
+            <NoteHeader />
             {/* Center Empty State Canvas Layout */}
             <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-slate-50/30 dark:bg-zinc-950/20">
                 <div className="p-4 bg-white dark:bg-zinc-900 shadow-sm border rounded-2xl text-muted-foreground/60 mb-4 animate-in fade-in slide-in-from-bottom-4 duration-300">

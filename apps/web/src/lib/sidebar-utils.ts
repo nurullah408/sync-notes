@@ -1,14 +1,12 @@
 import type { Folder } from "@/types/entities/Folder";
 import type { NoteMeta } from "@/types/entities/Note";
 import type { FlatListItem } from "@/types/util-types/FlatListItem";
-import type { FolderItem } from "@/types/util-types/FolderItem";
-import type { NoteItem } from "@/types/util-types/NoteItem";
 
 export function buildFlatList(
     notes: NoteMeta[],
     folders: Folder[],
     collapsedFolders: Record<string, boolean>,
-): (FolderItem | NoteItem)[] {
+): FlatListItem[] {
     const result: FlatListItem[] = [];
 
     const notesByFolder: Map<string, NoteMeta[]> = new Map();
