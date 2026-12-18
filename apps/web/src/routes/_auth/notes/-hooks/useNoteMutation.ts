@@ -8,7 +8,7 @@ import type { SidebarData } from "@/types/response/Sidebar";
 import { useMutation } from "@tanstack/react-query";
 
 type UseNoteMutationsParams = {
-    noteId: string;
+    noteId: string | undefined;
 };
 
 export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
@@ -21,6 +21,7 @@ export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
         retry: 3,
         retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
         onMutate: async (variables) => {
+            if (!noteId) return;
             const noteQueryKey = QUERY_KEYS.notesDetail(noteId);
             const sidebarQueryKey = QUERY_KEYS.sidebar;
             // prevent an in-flight request

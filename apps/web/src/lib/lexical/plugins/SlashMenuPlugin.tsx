@@ -13,6 +13,7 @@ import {
     TextNode,
 } from "lexical";
 import {
+    INSERT_CHECK_LIST_COMMAND,
     INSERT_ORDERED_LIST_COMMAND,
     INSERT_UNORDERED_LIST_COMMAND,
 } from "@lexical/list";
@@ -21,6 +22,7 @@ import { INSERT_TABLE_COMMAND } from "@lexical/table";
 import { useCallback, useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+    CheckSquare,
     Heading1,
     Heading2,
     Heading3,
@@ -157,6 +159,21 @@ export function SlashMenuPlugin() {
                     },
                 },
                 <ListOrdered key={"ordered-list-icon"} className="size-4" />,
+            ),
+            new SlashMenuOption(
+                "Checkbox",
+                {
+                    onSelect: () => {
+                        editor.dispatchCommand(
+                            INSERT_CHECK_LIST_COMMAND,
+                            undefined,
+                        );
+                    },
+                },
+                <CheckSquare
+                    key={"checksquare-list-icon"}
+                    className="size-4"
+                />,
             ),
             new SlashMenuOption(
                 "Quote",

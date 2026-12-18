@@ -20,7 +20,8 @@ type PropertyValueEditorProps = {
     edit: EditProperties;
 };
 
-const INPUT_CLASS = "h-8 px-1 border-b-transparent hover:border-b-input";
+const INPUT_CLASS =
+    "h-8 px-1 border-b-transparent hover:border-b-input text-foreground";
 
 /**
  * Remount this (key on id + type) when the type changes: the inputs are
@@ -104,7 +105,7 @@ export function PropertyValueEditor({
             return (
                 <time
                     dateTime={createdAt}
-                    className="flex h-8 items-center px-1 text-sm text-muted-foreground"
+                    className="flex h-8 items-center px-1 text-sm text-foreground"
                 >
                     {new Date(createdAt).toLocaleString()}
                 </time>
@@ -139,8 +140,7 @@ function ValidatedTextInput({
     const [touched, setTouched] = useState(false);
     const errorId = useId();
     const showError =
-        touched &&
-        propertyValueError({ type, value: draft }) !== null;
+        touched && propertyValueError({ type, value: draft }) !== null;
 
     return (
         <div className="flex flex-col">

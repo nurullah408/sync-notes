@@ -8,20 +8,17 @@ import {
 } from "@/components/ui/sidebar";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { FolderPlus, Plus } from "lucide-react";
-import { cn } from "@/lib/utils.ts";
 import { useMemo, useState } from "react";
 import { buildFlatList } from "@/lib/sidebar-utils.ts";
-import type { FlatListItem } from "@/types/util-types/FlatListItem.ts";
-import type { NoteItem } from "@/types/util-types/NoteItem.ts";
 import { useGlobalStore } from "@/store/store.tsx";
-import { FolderRow } from "./FolderRow";
-import { NoteRow } from "./NoteRow";
 import { useQuery } from "@tanstack/react-query";
 import { getSidebar } from "@/api/sidebar.api";
 import { createNewNote } from "@/lib/factories/notes.factory";
 import { createNewFolder } from "@/lib/factories/folders.factory";
 import { useSidebarMutations } from "../-hooks/useSidebarMutations";
 import { QUERY_KEYS } from "@/lib/query-keys";
+import FlatItem from "@/components/flat-item";
+import type { NoteMeta } from "@/types/entities/Note";
 
 export function AppSidebar() {
     const navigate = useNavigate();
@@ -73,65 +70,69 @@ export function AppSidebar() {
         });
     };
 
-    const onDelete = async (itemType: "folder" | "note", itemId: string) => {
+    const deleteNote = async (notes: NoteMeta[], noteId: string) => {
         if (!data) return;
-        const { notes } = data.data;
-
+        const active = location.pathname.includes(`/notes/${noteId}`);
         let currentIndex: number | undefined;
         let nextNoteId: string | undefined;
-
-        const active = location.pathname.includes(`/notes/${itemId}`);
-
-        if (itemType === "note") {
-            if (active) {
-                if (notes && notes.length > 1) {
-                    currentIndex = notes.findIndex((n) => n.id === itemId);
-                    if (currentIndex !== -1) {
-                        const candidate =
-                            currentIndex === notes.length - 1
-                                ? notes[currentIndex - 1]
-                                : notes[currentIndex + 1];
-                        if (candidate) nextNoteId = candidate.id;
-                    }
+        if (active) {
+            if (notes && notes.length > 1) {
+                currentIndex = notes.findIndex((n) => n.id === noteId);
+                if (currentIndex !== -1) {
+                    const candidate =
+                        currentIndex === notes.length - 1
+                            ? notes[currentIndex - 1]
+                            : notes[currentIndex + 1];
+                    if (candidate) nextNoteId = candidate.id;
                 }
             }
+        }
+        await deleteNoteMutation.mutateAsync(noteId);
 
-            await deleteNoteMutation.mutateAsync(itemId);
+        if (nextNoteId) {
+            await navigate({
+                to: "/notes/$noteId",
+                params: { noteId: nextNoteId },
+            });
+        }
+    };
 
-            if (nextNoteId) {
+    const deleteFolder = async (notes: NoteMeta[], folderId: string) => {
+        let nextNoteId: string | undefined;
+        await deleteFolderMutation.mutateAsync(folderId);
+        const noteId = location.pathname.split("/").reverse()[0];
+        const inFolder = notes.find(
+            (n) => n.id === noteId && n.folderId === folderId,
+        );
+        if (inFolder) {
+            const nextNoteIndex = notes.findIndex(
+                (note) => note.folderId !== folderId,
+            );
+            if (nextNoteIndex === -1) {
+                await navigate({ to: "/notes" });
+            } else {
+                const nextNote = notes[nextNoteIndex];
+                if (!nextNote) {
+                    await navigate({ to: "/notes" });
+                    return;
+                }
+                nextNoteId = nextNote.id;
                 await navigate({
                     to: "/notes/$noteId",
                     params: { noteId: nextNoteId },
                 });
-            } else {
-                await navigate({ to: "/notes" });
             }
-            return;
+        }
+    };
+
+    const onDelete = async (itemType: "folder" | "note", itemId: string) => {
+        if (!data) return;
+        const { notes } = data.data;
+
+        if (itemType === "note") {
+            await deleteNote(notes, itemId);
         } else {
-            await deleteFolderMutation.mutateAsync(itemId);
-            const noteId = location.pathname.split("/").reverse()[0];
-            const inFolder = notes.find(
-                (n) => n.id === noteId && n.folderId === itemId,
-            );
-            if (inFolder) {
-                const nextNoteIndex = notes.findIndex(
-                    (note) => note.folderId !== itemId,
-                );
-                if (nextNoteIndex === -1) {
-                    await navigate({ to: "/notes" });
-                } else {
-                    const nextNote = notes[nextNoteIndex];
-                    if (!nextNote) {
-                        await navigate({ to: "/notes" });
-                        return;
-                    }
-                    nextNoteId = nextNote.id;
-                    await navigate({
-                        to: "/notes/$noteId",
-                        params: { noteId: nextNoteId },
-                    });
-                }
-            }
+            await deleteFolder(notes, itemId);
         }
     };
 
@@ -147,9 +148,8 @@ export function AppSidebar() {
 
     return (
         <Sidebar>
-            <SidebarHeader className="flex-row h-16 items-center justify-between font-bold text-primary">
-                Sync Notes
-                <SidebarTrigger className="rounded-[10px]" />
+            <SidebarHeader className="flex-row items-center justify-between font-bold text-primary px-2">
+                <SidebarTrigger className="rounded-xl" />
             </SidebarHeader>
             <SidebarContent className="px-2 mt-2">
                 <div className="flex items-center gap-2">
@@ -174,64 +174,21 @@ export function AppSidebar() {
                     ? Array.from({ length: 10 }).map((_, i) => (
                           <SidebarMenuItem
                               key={i}
-                              className="w-full flex justify-center rounded-[10px] overflow-hidden duration-400 animate-pulse"
+                              className="w-full flex justify-center rounded-xl overflow-hidden duration-400 animate-pulse"
                           />
                       ))
-                    : visibleItems?.map((item: FlatListItem) => {
-                          if (item.type === "folder") {
-                              const folderChildren = visibleItems.filter(
-                                  (i) =>
-                                      i.type === "note" &&
-                                      i.folderId === item.id,
-                              ) as NoteItem[];
-                              return (
-                                  <div key={item.id}>
-                                      <FolderRow
-                                          folder={{ ...item }}
-                                          isOpen={!collapsedFolders[item.id]}
-                                          onDelete={onDelete}
-                                          editing={editingFolders.has(item.id)}
-                                          setEditing={setEditingFolders}
-                                          onToggle={() => toggleFolder(item.id)}
-                                      />
-                                      <div
-                                          className={cn(
-                                              "overflow-hidden mt-2 transition-[max-height,opacity] duration-300 ease-in-out",
-                                              collapsedFolders[item.id]
-                                                  ? "max-h-0 opacity-0"
-                                                  : "max-h-25 opacity-100",
-                                          )}
-                                      >
-                                          {folderChildren.map(
-                                              (note: NoteItem) => (
-                                                  <NoteRow
-                                                      key={note.id}
-                                                      note={{ ...note }}
-                                                      onMoveNote={(
-                                                          noteId: string,
-                                                      ) => onMoveNote(noteId)}
-                                                      onDelete={onDelete}
-                                                  />
-                                              ),
-                                          )}
-                                      </div>
-                                  </div>
-                              );
-                          }
-                          if (!item.folderId) {
-                              return (
-                                  <NoteRow
-                                      key={item.id}
-                                      note={{ ...item }}
-                                      onMoveNote={(noteId) =>
-                                          onMoveNote(noteId)
-                                      }
-                                      onDelete={onDelete}
-                                  />
-                              );
-                          }
-                          return null;
-                      })}
+                    : visibleItems?.map((item) =>
+                          FlatItem({
+                              visibleItems,
+                              item,
+                              collapsedFolders,
+                              editingFolders,
+                              setEditingFolders,
+                              toggleFolder,
+                              onMoveNote,
+                              onDelete,
+                          }),
+                      )}
             </SidebarContent>
         </Sidebar>
     );

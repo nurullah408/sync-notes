@@ -26,7 +26,7 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
         <SidebarMenuItem
             key={note.id}
             className={cn(
-                "flex items-center border relative rounded-[12px] overflow-hidden px-2",
+                "flex items-center border relative rounded-xl overflow-hidden px-2",
                 active ? "bg-primary text-white" : "",
             )}
             style={{
@@ -42,7 +42,7 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
             >
                 <Link
                     className={cn(
-                        "flex-6 py-0.5 flex items-center gap-2 text-center rounded-l-[30px] overflow-hidden",
+                        "flex-6 py-0.5 flex items-center gap-2 text-center rounded-l-xl overflow-hidden",
                     )}
                     to={`/notes/$noteId`}
                     params={{ noteId: note.id }}
@@ -65,7 +65,7 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
                 >
                     <Ellipsis
                         className={cn(
-                            "h-full size-4",
+                            "h-full size-4 hover:bg-brand-500 hover:text-white",
                             active ? "text-white" : "",
                         )}
                     />

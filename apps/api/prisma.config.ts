@@ -8,7 +8,11 @@ export default defineConfig({
   migrations: {
     path: 'prisma/migrations',
   },
+  // The CLI (migrate) needs a direct, session-level connection: a transaction-mode
+  // pooler such as Neon's `-pooler` host cannot hold migrate's advisory lock. The
+  // app keeps using the pooled DATABASE_URL (src/prisma/prisma.service.ts).
+  // Locally and in e2e, where DIRECT_URL is unset, DATABASE_URL is already direct.
   datasource: {
-    url: process.env.DATABASE_URL ?? '',
+    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? '',
   },
 });
