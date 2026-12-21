@@ -27,7 +27,7 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
             key={note.id}
             className={cn(
                 "flex items-center border relative rounded-xl overflow-hidden px-2",
-                active ? "bg-primary text-white" : "",
+                active ? "bg-primary text-primary-foreground" : "",
             )}
             style={{
                 marginLeft: `${note.depth * 16}px`,
@@ -37,7 +37,7 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
                 asChild
                 className={cn(
                     "p-0 hover:bg-transparent hover:text-none",
-                    active ? "bg-primary text-white" : "",
+                    active ? "bg-primary text-primary-foreground" : "",
                 )}
             >
                 <Link
@@ -50,7 +50,7 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
                     <FileText
                         className={cn(
                             "h-full size-4",
-                            active ? "text-white" : "",
+                            active ? "text-primary-foreground" : "",
                         )}
                     />
                     <span className="text-ellipsis">{note.title}</span>
@@ -60,13 +60,13 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
                 <DropdownMenuTrigger
                     className={cn(
                         "flex-0 rounded-md p-0.5 hover:bg-brand-500",
-                        active ? "bg-primary text-white" : "",
+                        active ? "bg-primary text-primary-foreground" : "",
                     )}
                 >
                     <Ellipsis
                         className={cn(
                             "h-full size-4 hover:bg-brand-500 hover:text-white",
-                            active ? "text-white" : "",
+                            active ? "text-primary-foreground" : "",
                         )}
                     />
                 </DropdownMenuTrigger>

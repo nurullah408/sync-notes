@@ -215,7 +215,8 @@
     --popover: var(--color-neutral-800);
     --popover-foreground: var(--color-neutral-100);
     --primary: var(--color-brand-500);
-    --primary-foreground: var(--color-neutral-950);
+    /* White on brand-500 = 4.99:1; neutral-950 on it was 3.96:1 (fails 4.5:1 for text). */
+    --primary-foreground: var(--color-neutral-0);
     --secondary: var(--color-neutral-800);
     --secondary-foreground: var(--color-neutral-100);
     --muted: var(--color-neutral-900);
@@ -235,14 +236,14 @@
     --sidebar: var(--color-neutral-900);
     --sidebar-foreground: var(--color-neutral-100);
     --sidebar-primary: var(--color-brand-500);
-    --sidebar-primary-foreground: var(--color-neutral-950);
+    --sidebar-primary-foreground: var(--color-neutral-0);
     --sidebar-accent: var(--color-neutral-800);
     --sidebar-accent-foreground: var(--color-neutral-100);
     --sidebar-border: var(--color-neutral-800);
     --sidebar-ring: var(--color-brand-400);
 
     --brand: var(--color-brand-500);
-    --brand-foreground: var(--color-neutral-950);
+    --brand-foreground: var(--color-neutral-0);
     --brand-hover: var(--color-brand-400);
     --brand-soft: oklch(0.3 0.09 268 / 0.4);
     --brand-soft-text: var(--color-brand-300);

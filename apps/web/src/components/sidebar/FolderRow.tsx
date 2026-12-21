@@ -139,7 +139,7 @@ export function FolderRow({
             <DropdownMenu>
                 <DropdownMenuTrigger
                     className={cn(
-                        "flex-0 rounded-md p-0.5 hover:bg-brand-500 hover:text-white",
+                        "flex-0 rounded-md p-0.5 hover:bg-brand hover:text-brand-foreground",
                     )}
                 >
                     <Ellipsis className={cn("h-full size-4")} />

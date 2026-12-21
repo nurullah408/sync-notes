@@ -53,7 +53,7 @@ export default function Profile({ className = "", children }: IProfileProps) {
                 <div className="rounded-lg">
                     <Avatar>
                         {/* /auth/me returns no avatar image, so the fallback is the only state. */}
-                        <AvatarFallback className="text-black">
+                        <AvatarFallback className="text-foreground">
                             {initials ?? "U"}
                         </AvatarFallback>
                     </Avatar>

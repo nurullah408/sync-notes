@@ -5,7 +5,7 @@ import { useNoteMutations } from "@/routes/_auth/notes/-hooks/useNoteMutation";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Check, CircleAlert, LoaderPinwheel, Search } from "lucide-react";
-import Profile from "./profile-dropdown";
+import Profile from "./ProfileDropdown";
 
 export default function NoteHeader() {
     const params = useParams({
@@ -26,7 +26,7 @@ export default function NoteHeader() {
     };
 
     const containerClass =
-        "flex gap-1 items-center justify-between border rounded-2xl my-1 bg-muted-background";
+        "flex gap-1 items-center justify-between border rounded-2xl my-1 bg-muted";
 
     if (!params) {
         return (
@@ -52,7 +52,7 @@ export default function NoteHeader() {
                 <div className="flex gap-1 items-center">
                     <div className="flex items-center gap-1">
                         {isPending ? (
-                            <LoaderPinwheel className="text-gray-500 duration-400 animate-spin size-4" />
+                            <LoaderPinwheel className="text-muted-foreground duration-400 animate-spin size-4" />
                         ) : isError ? (
                             <Button size="icon-sm">
                                 <CircleAlert className="size-4" />
@@ -80,7 +80,7 @@ export default function NoteHeader() {
             </div>
             <Button
                 variant={"outline"}
-                className="justify-between w-[40%] rounded-2xl border-0 bg-gray-100 text-muted-background"
+                className="justify-between w-[40%] rounded-2xl border-0 bg-background text-muted-foreground"
                 onClick={onOpenSearch}
             >
                 <Search />
