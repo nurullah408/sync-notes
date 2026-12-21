@@ -5,6 +5,7 @@ import type { Note } from "@/types/entities/Note";
 import { useSidebarMutations } from "./-hooks/useSidebarMutations";
 import { createNewNote } from "@/lib/factories/notes.factory";
 import NoteHeader from "./-components/NoteHeader";
+import Layout from "@/components/layout";
 
 export const Route = createFileRoute("/_auth/notes/")({
     component: Index,
@@ -29,7 +30,7 @@ function Index() {
     };
 
     return (
-        <div className="[view-transition-name:main-content] w-full h-full flex flex-col overflow-hidden bg-background">
+        <Layout>
             {/* Dynamic Header Toolbar Row */}
             <NoteHeader />
             {/* Center Empty State Canvas Layout */}
@@ -53,6 +54,6 @@ function Index() {
                     <Plus className="size-4" /> Create Fresh Note
                 </Button>
             </div>
-        </div>
+        </Layout>
     );
 }

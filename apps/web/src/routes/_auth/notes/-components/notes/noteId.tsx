@@ -8,10 +8,10 @@ import { type ChangeEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { QUERY_KEYS } from "@/lib/query-keys";
 import { getNote } from "@/api/notes.api";
-import { useNoteMutations } from "../-hooks/useNoteMutation";
-import NoteHeader from "./NoteHeader";
 import { NoteBodySkeleton, NoteTitleSkeleton } from "./NoteLoader";
 import { NoteProperties } from "./NoteProperties";
+import { useNoteMutations } from "@/hooks/useNoteMutations";
+import NoteHeader from "@/components/NoteHeader";
 
 export function Note() {
     const params = useParams({ from: "/_auth/notes/$noteId" });

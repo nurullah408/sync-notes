@@ -1,26 +1,20 @@
+import { getSidebar } from "@/api/sidebar.api";
 import { Button } from "@/components/ui/button";
-import {
-    Sidebar,
-    SidebarContent,
-    SidebarHeader,
-    SidebarMenuItem,
-    SidebarTrigger,
-} from "@/components/ui/sidebar";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { SidebarContent, SidebarMenuItem } from "@/components/ui/sidebar";
+import { QUERY_KEYS } from "@/lib/query-keys";
+import { useQuery } from "@tanstack/react-query";
 import { FolderPlus, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { buildFlatList } from "@/lib/sidebar-utils.ts";
-import { useGlobalStore } from "@/store/store.tsx";
-import { useQuery } from "@tanstack/react-query";
-import { getSidebar } from "@/api/sidebar.api";
 import { createNewNote } from "@/lib/factories/notes.factory";
-import { createNewFolder } from "@/lib/factories/folders.factory";
-import { useSidebarMutations } from "../-hooks/useSidebarMutations";
-import { QUERY_KEYS } from "@/lib/query-keys";
-import FlatItem from "@/components/flat-item";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import type { NoteMeta } from "@/types/entities/Note";
+import { createNewFolder } from "@/lib/factories/folders.factory";
+import { useGlobalStore } from "@/store/store";
+import { buildFlatList } from "@/lib/sidebar-utils";
+import FlatItem from "@/components/FlatItem";
+import { useSidebarMutations } from "@/hooks/useSidebarMutations";
 
-export function AppSidebar() {
+export function NotesSidebarContent() {
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -147,49 +141,44 @@ export function AppSidebar() {
     }, [data, collapsedFolders, isLoading]);
 
     return (
-        <Sidebar>
-            <SidebarHeader className="flex-row items-center justify-between font-bold text-primary px-2">
-                <SidebarTrigger className="rounded-xl" />
-            </SidebarHeader>
-            <SidebarContent className="px-2 mt-2">
-                <div className="flex items-center gap-2">
-                    <Button
-                        onClick={onCreateNewNote}
-                        variant="outline"
-                        size="icon-sm"
-                        className="rounded-[10px]"
-                    >
-                        <Plus className="size-4" />
-                    </Button>
-                    <Button
-                        onClick={onCreateNewFolder}
-                        variant="outline"
-                        size="icon-sm"
-                        className="rounded-[10px]"
-                    >
-                        <FolderPlus className="size-4" />
-                    </Button>
-                </div>
-                {isLoading
-                    ? Array.from({ length: 10 }).map((_, i) => (
-                          <SidebarMenuItem
-                              key={i}
-                              className="w-full flex justify-center rounded-xl overflow-hidden duration-400 animate-pulse"
-                          />
-                      ))
-                    : visibleItems?.map((item) =>
-                          FlatItem({
-                              visibleItems,
-                              item,
-                              collapsedFolders,
-                              editingFolders,
-                              setEditingFolders,
-                              toggleFolder,
-                              onMoveNote,
-                              onDelete,
-                          }),
-                      )}
-            </SidebarContent>
-        </Sidebar>
+        <SidebarContent className="px-2 mt-2">
+            <div className="flex items-center gap-2">
+                <Button
+                    onClick={onCreateNewNote}
+                    variant="outline"
+                    size="icon-sm"
+                    className="rounded-[10px]"
+                >
+                    <Plus className="size-4" />
+                </Button>
+                <Button
+                    onClick={onCreateNewFolder}
+                    variant="outline"
+                    size="icon-sm"
+                    className="rounded-[10px]"
+                >
+                    <FolderPlus className="size-4" />
+                </Button>
+            </div>
+            {isLoading
+                ? Array.from({ length: 10 }).map((_, i) => (
+                      <SidebarMenuItem
+                          key={i}
+                          className="w-full flex justify-center rounded-xl overflow-hidden duration-400 animate-pulse"
+                      />
+                  ))
+                : visibleItems?.map((item) =>
+                      FlatItem({
+                          visibleItems,
+                          item,
+                          collapsedFolders,
+                          editingFolders,
+                          setEditingFolders,
+                          toggleFolder,
+                          onMoveNote,
+                          onDelete,
+                      }),
+                  )}
+        </SidebarContent>
     );
 }

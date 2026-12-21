@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import { useSidebarMutations } from "@/hooks/useSidebarMutations";
 import { cn } from "@/lib/utils";
 import type { FolderItem } from "@/types/util-types/FolderItem";
 import { Ellipsis, FolderClosed, FolderOpen, Trash } from "lucide-react";
@@ -20,7 +21,6 @@ import {
     type MouseEvent,
     type SetStateAction,
 } from "react";
-import { useSidebarMutations } from "../-hooks/useSidebarMutations";
 
 interface FolderRowProps {
     folder: FolderItem;

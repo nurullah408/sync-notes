@@ -1,14 +1,28 @@
+import { ModalManager } from "@/components/modals/ModalManager";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { authQueryOptions } from "@/lib/auth-query";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { Fragment } from "react/jsx-runtime";
+import { AppSidebar } from "@/components/sidebar/AppSidebar";
 
 export const Route = createFileRoute("/_auth")({
     beforeLoad: async ({ context }) => {
         const result = await context.queryClient.query(authQueryOptions);
         if (!result?.data?.id) {
-            // TanStack Router uses a thrown Redirect for control flow, not an
-            // Error; `only-throw-error` allows that type explicitly.
             throw redirect({ to: "/login" });
         }
     },
-    component: () => <Outlet />,
+    component: () => (
+        <Fragment>
+            <ModalManager />
+            <SidebarProvider>
+                <AppSidebar />
+                <SidebarInset className="">
+                    <div className="w-full h-screen">
+                        <Outlet />
+                    </div>
+                </SidebarInset>
+            </SidebarProvider>
+        </Fragment>
+    ),
 });

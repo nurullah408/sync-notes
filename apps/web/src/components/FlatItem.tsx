@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
-import { FolderRow } from "@/routes/_auth/notes/-components/FolderRow";
-import { NoteRow } from "@/routes/_auth/notes/-components/NoteRow";
 import type { FlatListItem } from "@/types/util-types/FlatListItem";
 import type { NoteItem } from "@/types/util-types/NoteItem";
 import type { Dispatch, SetStateAction } from "react";
+import { FolderRow } from "./sidebar/FolderRow";
+import { NoteRow } from "./sidebar/NoteRow";
 
 type FlatItemProps = {
     visibleItems: FlatListItem[];
