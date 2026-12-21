@@ -13,12 +13,14 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as ForgotPasswordIndexRouteImport } from './routes/forgot-password/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
+import { Route as ResetPasswordIndexRouteImport } from './routes/reset-password/index'
 import { Route as SignupIndexRouteImport } from './routes/signup/index'
 import { Route as VerifyEmailIndexRouteImport } from './routes/verify-email/index'
 import { Route as AuthNotesIndexRouteImport } from './routes/_auth/notes/index'
 import { Route as AuthNotesNoteIdRouteImport } from './routes/_auth/notes/$noteId'
 import { Route as AuthSettingsAccountIndexRouteImport } from './routes/_auth/settings/account/index'
 import { Route as AuthSettingsBillingIndexRouteImport } from './routes/_auth/settings/billing/index'
+import { Route as AuthSettingsGeneralIndexRouteImport } from './routes/_auth/settings/general/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,6 +39,11 @@ const ForgotPasswordIndexRoute = ForgotPasswordIndexRouteImport.update({
 const LoginIndexRoute = LoginIndexRouteImport.update({
   id: '/login/',
   path: '/login/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordIndexRoute = ResetPasswordIndexRouteImport.update({
+  id: '/reset-password/',
+  path: '/reset-password/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupIndexRoute = SignupIndexRouteImport.update({
@@ -71,28 +78,38 @@ const AuthSettingsBillingIndexRoute =
     path: '/settings/billing/',
     getParentRoute: () => AuthRoute,
   } as any)
+const AuthSettingsGeneralIndexRoute =
+  AuthSettingsGeneralIndexRouteImport.update({
+    id: '/settings/general/',
+    path: '/settings/general/',
+    getParentRoute: () => AuthRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/forgot-password/': typeof ForgotPasswordIndexRoute
   '/login/': typeof LoginIndexRoute
+  '/reset-password/': typeof ResetPasswordIndexRoute
   '/signup/': typeof SignupIndexRoute
   '/verify-email/': typeof VerifyEmailIndexRoute
   '/notes/$noteId': typeof AuthNotesNoteIdRoute
   '/notes/': typeof AuthNotesIndexRoute
   '/settings/account/': typeof AuthSettingsAccountIndexRoute
   '/settings/billing/': typeof AuthSettingsBillingIndexRoute
+  '/settings/general/': typeof AuthSettingsGeneralIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordIndexRoute
   '/login': typeof LoginIndexRoute
+  '/reset-password': typeof ResetPasswordIndexRoute
   '/signup': typeof SignupIndexRoute
   '/verify-email': typeof VerifyEmailIndexRoute
   '/notes/$noteId': typeof AuthNotesNoteIdRoute
   '/notes': typeof AuthNotesIndexRoute
   '/settings/account': typeof AuthSettingsAccountIndexRoute
   '/settings/billing': typeof AuthSettingsBillingIndexRoute
+  '/settings/general': typeof AuthSettingsGeneralIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -100,12 +117,14 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/forgot-password/': typeof ForgotPasswordIndexRoute
   '/login/': typeof LoginIndexRoute
+  '/reset-password/': typeof ResetPasswordIndexRoute
   '/signup/': typeof SignupIndexRoute
   '/verify-email/': typeof VerifyEmailIndexRoute
   '/_auth/notes/$noteId': typeof AuthNotesNoteIdRoute
   '/_auth/notes/': typeof AuthNotesIndexRoute
   '/_auth/settings/account/': typeof AuthSettingsAccountIndexRoute
   '/_auth/settings/billing/': typeof AuthSettingsBillingIndexRoute
+  '/_auth/settings/general/': typeof AuthSettingsGeneralIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -113,35 +132,41 @@ export interface FileRouteTypes {
     | '/'
     | '/forgot-password/'
     | '/login/'
+    | '/reset-password/'
     | '/signup/'
     | '/verify-email/'
     | '/notes/$noteId'
     | '/notes/'
     | '/settings/account/'
     | '/settings/billing/'
+    | '/settings/general/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/forgot-password'
     | '/login'
+    | '/reset-password'
     | '/signup'
     | '/verify-email'
     | '/notes/$noteId'
     | '/notes'
     | '/settings/account'
     | '/settings/billing'
+    | '/settings/general'
   id:
     | '__root__'
     | '/'
     | '/_auth'
     | '/forgot-password/'
     | '/login/'
+    | '/reset-password/'
     | '/signup/'
     | '/verify-email/'
     | '/_auth/notes/$noteId'
     | '/_auth/notes/'
     | '/_auth/settings/account/'
     | '/_auth/settings/billing/'
+    | '/_auth/settings/general/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -149,6 +174,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   ForgotPasswordIndexRoute: typeof ForgotPasswordIndexRoute
   LoginIndexRoute: typeof LoginIndexRoute
+  ResetPasswordIndexRoute: typeof ResetPasswordIndexRoute
   SignupIndexRoute: typeof SignupIndexRoute
   VerifyEmailIndexRoute: typeof VerifyEmailIndexRoute
 }
@@ -181,6 +207,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login/'
       preLoaderRoute: typeof LoginIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password/': {
+      id: '/reset-password/'
+      path: '/reset-password'
+      fullPath: '/reset-password/'
+      preLoaderRoute: typeof ResetPasswordIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup/': {
@@ -225,6 +258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSettingsBillingIndexRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/settings/general/': {
+      id: '/_auth/settings/general/'
+      path: '/settings/general'
+      fullPath: '/settings/general/'
+      preLoaderRoute: typeof AuthSettingsGeneralIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
@@ -233,6 +273,7 @@ interface AuthRouteChildren {
   AuthNotesIndexRoute: typeof AuthNotesIndexRoute
   AuthSettingsAccountIndexRoute: typeof AuthSettingsAccountIndexRoute
   AuthSettingsBillingIndexRoute: typeof AuthSettingsBillingIndexRoute
+  AuthSettingsGeneralIndexRoute: typeof AuthSettingsGeneralIndexRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
@@ -240,6 +281,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthNotesIndexRoute: AuthNotesIndexRoute,
   AuthSettingsAccountIndexRoute: AuthSettingsAccountIndexRoute,
   AuthSettingsBillingIndexRoute: AuthSettingsBillingIndexRoute,
+  AuthSettingsGeneralIndexRoute: AuthSettingsGeneralIndexRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
@@ -249,6 +291,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   ForgotPasswordIndexRoute: ForgotPasswordIndexRoute,
   LoginIndexRoute: LoginIndexRoute,
+  ResetPasswordIndexRoute: ResetPasswordIndexRoute,
   SignupIndexRoute: SignupIndexRoute,
   VerifyEmailIndexRoute: VerifyEmailIndexRoute,
 }

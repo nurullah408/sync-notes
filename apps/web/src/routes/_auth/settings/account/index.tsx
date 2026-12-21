@@ -1,11 +1,7 @@
-import Layout from "@/components/layout";
-import {
-    Field,
-    FieldDescription,
-    FieldError,
-    FieldGroup,
-    FieldLabel,
-} from "@/components/ui/field";
+import { SettingsLayout } from "@/components/settings-layout";
+import { PasswordRow } from "./-components/PasswordRow";
+import { FieldGroup } from "@/components/ui/field";
+import { SettingsPageHeader, SettingsRow } from "@/components/settings-row";
 import { createFileRoute } from "@tanstack/react-router";
 import { Controller, useForm } from "react-hook-form";
 import { accountSchema } from "./-schema/schema";
@@ -34,108 +30,63 @@ function RouteComponent() {
         },
     });
 
-    const onSubmit = (values: ZFormValues) => {};
-
     return (
-        <Layout>
-            <section className="p-1">
-                <h2 className="text-xl font-semibold text-secondary-foreground">
-                    Your Account
-                </h2>
-                <p>Your Account Details</p>
-                <article className="p-0.5 sm:max-w-full md:max-w-2/3 lg:max-w-4/5 mx-auto rounded-md">
-                    <form
-                        className="grid gap-4"
-                        onSubmit={accountForm.handleSubmit(onSubmit)}
-                    >
-                        <FieldGroup>
-                            <Controller
-                                name="name"
-                                control={accountForm.control}
-                                render={({ field, fieldState }) => (
-                                    <Field
-                                        className=""
-                                        data-invalid={fieldState.invalid}
-                                    >
-                                        <div className="sm:grid lg:flex items-center justify-between">
-                                            <div className="flex-1">
-                                                <FieldLabel htmlFor="name">
-                                                    Name
-                                                </FieldLabel>
-                                                <FieldDescription>
-                                                    The name of your account
-                                                </FieldDescription>
-                                            </div>
-                                            <div className="flex-2">
-                                                <Input
-                                                    {...field}
-                                                    id="name"
-                                                    aria-invalid={
-                                                        fieldState.invalid
-                                                    }
-                                                    placeholder="Set Your Name"
-                                                    autoComplete="off"
-                                                    className="border-b-0"
-                                                />
-                                                {fieldState.invalid && (
-                                                    <FieldError
-                                                        errors={[
-                                                            fieldState.error,
-                                                        ]}
-                                                    />
-                                                )}
-                                            </div>
-                                        </div>
-                                    </Field>
-                                )}
-                            />
-                        </FieldGroup>
-
-                        <FieldGroup>
-                            <Controller
-                                name="email"
-                                control={accountForm.control}
-                                render={({ field, fieldState }) => (
-                                    <Field
-                                        className=""
-                                        data-invalid={fieldState.invalid}
-                                    >
-                                        <div className="sm:grid lg:flex items-center justify-between">
-                                            <div className="flex-1">
-                                                <FieldLabel htmlFor="email">
-                                                    Email
-                                                </FieldLabel>
-                                                <FieldDescription>
-                                                    Your current email address
-                                                </FieldDescription>
-                                            </div>
-                                            <div className="flex-2">
-                                                <Input
-                                                    {...field}
-                                                    id="email"
-                                                    aria-invalid={
-                                                        fieldState.invalid
-                                                    }
-                                                    placeholder="Your Email"
-                                                    autoComplete="off"
-                                                    className="border-b-0"
-                                                />
-                                                {fieldState.invalid && (
-                                                    <FieldError
-                                                        errors={[
-                                                            fieldState.error,
-                                                        ]}
-                                                    />
-                                                )}
-                                            </div>
-                                        </div>
-                                    </Field>
-                                )}
-                            />
-                        </FieldGroup>
-                    </form>
-                </article>
+        <SettingsLayout>
+            <section className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
+                <SettingsPageHeader
+                    title="Your Account"
+                    description="Your account details"
+                />
+                <form
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                    }}
+                >
+                    <FieldGroup>
+                        <Controller
+                            name="name"
+                            control={accountForm.control}
+                            render={({ field, fieldState }) => (
+                                <SettingsRow
+                                    id="name"
+                                    label="Name"
+                                    description="The name of your account"
+                                    error={fieldState.error?.message}
+                                >
+                                    <Input
+                                        {...field}
+                                        id="name"
+                                        aria-invalid={fieldState.invalid}
+                                        placeholder="Set Your Name"
+                                        autoComplete="off"
+                                    />
+                                </SettingsRow>
+                            )}
+                        />
+                        <Controller
+                            name="email"
+                            control={accountForm.control}
+                            render={({ field, fieldState }) => (
+                                <SettingsRow
+                                    id="email"
+                                    label="Email"
+                                    description="Your current email address"
+                                    error={fieldState.error?.message}
+                                >
+                                    <Input
+                                        {...field}
+                                        id="email"
+                                        aria-invalid={fieldState.invalid}
+                                        placeholder="Your Email"
+                                        autoComplete="off"
+                                    />
+                                </SettingsRow>
+                            )}
+                        />
+                    </FieldGroup>
+                </form>
+                {user?.email && <PasswordRow email={user.email} />}
             </section>
-        </Layout>
+        </SettingsLayout>
     );
 }
