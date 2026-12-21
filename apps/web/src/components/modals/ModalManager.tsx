@@ -2,6 +2,7 @@ import { useGlobalStore } from "@/store/store";
 import { GlobalSearchModal } from "./GlobalSearchModal";
 import type { DialogPropsMap } from "../../types/dialog-types/DialogPropsMap";
 import { FolderSearchModal } from "./FolderSearchModal";
+import { SettingsModal } from "./SettingsModal";
 
 export function ModalManager() {
   const activeModal = useGlobalStore((state) => state.activeModal);
@@ -22,6 +23,11 @@ export function ModalManager() {
           onClose={closeModal}
         />
       );
+      }
+      case 'SETTINGS': {
+          return (
+            <SettingsModal onClose={closeModal} />
+          )
     }
     default:
       return null;

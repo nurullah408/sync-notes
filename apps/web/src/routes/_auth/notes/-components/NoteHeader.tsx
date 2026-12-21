@@ -1,4 +1,4 @@
-import Profile from "@/components/Profile";
+import Profile from "@/components/profile-dropdown";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";

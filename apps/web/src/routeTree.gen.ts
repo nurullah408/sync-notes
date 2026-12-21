@@ -11,13 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/_auth'
-import { Route as AuthNotesRouteRouteImport } from './routes/_auth/notes/route'
 import { Route as ForgotPasswordIndexRouteImport } from './routes/forgot-password/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as SignupIndexRouteImport } from './routes/signup/index'
 import { Route as VerifyEmailIndexRouteImport } from './routes/verify-email/index'
 import { Route as AuthNotesIndexRouteImport } from './routes/_auth/notes/index'
 import { Route as AuthNotesNoteIdRouteImport } from './routes/_auth/notes/$noteId'
+import { Route as AuthSettingsAccountIndexRouteImport } from './routes/_auth/settings/account/index'
+import { Route as AuthSettingsBillingIndexRouteImport } from './routes/_auth/settings/billing/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -27,11 +28,6 @@ const IndexRoute = IndexRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AuthNotesRouteRoute = AuthNotesRouteRouteImport.update({
-  id: '/notes',
-  path: '/notes',
-  getParentRoute: () => AuthRoute,
 } as any)
 const ForgotPasswordIndexRoute = ForgotPasswordIndexRouteImport.update({
   id: '/forgot-password/',
@@ -54,25 +50,38 @@ const VerifyEmailIndexRoute = VerifyEmailIndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthNotesIndexRoute = AuthNotesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthNotesRouteRoute,
+  id: '/notes/',
+  path: '/notes/',
+  getParentRoute: () => AuthRoute,
 } as any)
 const AuthNotesNoteIdRoute = AuthNotesNoteIdRouteImport.update({
-  id: '/$noteId',
-  path: '/$noteId',
-  getParentRoute: () => AuthNotesRouteRoute,
+  id: '/notes/$noteId',
+  path: '/notes/$noteId',
+  getParentRoute: () => AuthRoute,
 } as any)
+const AuthSettingsAccountIndexRoute =
+  AuthSettingsAccountIndexRouteImport.update({
+    id: '/settings/account/',
+    path: '/settings/account/',
+    getParentRoute: () => AuthRoute,
+  } as any)
+const AuthSettingsBillingIndexRoute =
+  AuthSettingsBillingIndexRouteImport.update({
+    id: '/settings/billing/',
+    path: '/settings/billing/',
+    getParentRoute: () => AuthRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/notes': typeof AuthNotesRouteRouteWithChildren
   '/forgot-password/': typeof ForgotPasswordIndexRoute
   '/login/': typeof LoginIndexRoute
   '/signup/': typeof SignupIndexRoute
   '/verify-email/': typeof VerifyEmailIndexRoute
   '/notes/$noteId': typeof AuthNotesNoteIdRoute
   '/notes/': typeof AuthNotesIndexRoute
+  '/settings/account/': typeof AuthSettingsAccountIndexRoute
+  '/settings/billing/': typeof AuthSettingsBillingIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -82,30 +91,34 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailIndexRoute
   '/notes/$noteId': typeof AuthNotesNoteIdRoute
   '/notes': typeof AuthNotesIndexRoute
+  '/settings/account': typeof AuthSettingsAccountIndexRoute
+  '/settings/billing': typeof AuthSettingsBillingIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteWithChildren
-  '/_auth/notes': typeof AuthNotesRouteRouteWithChildren
   '/forgot-password/': typeof ForgotPasswordIndexRoute
   '/login/': typeof LoginIndexRoute
   '/signup/': typeof SignupIndexRoute
   '/verify-email/': typeof VerifyEmailIndexRoute
   '/_auth/notes/$noteId': typeof AuthNotesNoteIdRoute
   '/_auth/notes/': typeof AuthNotesIndexRoute
+  '/_auth/settings/account/': typeof AuthSettingsAccountIndexRoute
+  '/_auth/settings/billing/': typeof AuthSettingsBillingIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/notes'
     | '/forgot-password/'
     | '/login/'
     | '/signup/'
     | '/verify-email/'
     | '/notes/$noteId'
     | '/notes/'
+    | '/settings/account/'
+    | '/settings/billing/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -115,17 +128,20 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/notes/$noteId'
     | '/notes'
+    | '/settings/account'
+    | '/settings/billing'
   id:
     | '__root__'
     | '/'
     | '/_auth'
-    | '/_auth/notes'
     | '/forgot-password/'
     | '/login/'
     | '/signup/'
     | '/verify-email/'
     | '/_auth/notes/$noteId'
     | '/_auth/notes/'
+    | '/_auth/settings/account/'
+    | '/_auth/settings/billing/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -152,13 +168,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_auth/notes': {
-      id: '/_auth/notes'
-      path: '/notes'
-      fullPath: '/notes'
-      preLoaderRoute: typeof AuthNotesRouteRouteImport
-      parentRoute: typeof AuthRoute
     }
     '/forgot-password/': {
       id: '/forgot-password/'
@@ -190,41 +199,47 @@ declare module '@tanstack/react-router' {
     }
     '/_auth/notes/': {
       id: '/_auth/notes/'
-      path: '/'
+      path: '/notes'
       fullPath: '/notes/'
       preLoaderRoute: typeof AuthNotesIndexRouteImport
-      parentRoute: typeof AuthNotesRouteRoute
+      parentRoute: typeof AuthRoute
     }
     '/_auth/notes/$noteId': {
       id: '/_auth/notes/$noteId'
-      path: '/$noteId'
+      path: '/notes/$noteId'
       fullPath: '/notes/$noteId'
       preLoaderRoute: typeof AuthNotesNoteIdRouteImport
-      parentRoute: typeof AuthNotesRouteRoute
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/settings/account/': {
+      id: '/_auth/settings/account/'
+      path: '/settings/account'
+      fullPath: '/settings/account/'
+      preLoaderRoute: typeof AuthSettingsAccountIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/settings/billing/': {
+      id: '/_auth/settings/billing/'
+      path: '/settings/billing'
+      fullPath: '/settings/billing/'
+      preLoaderRoute: typeof AuthSettingsBillingIndexRouteImport
+      parentRoute: typeof AuthRoute
     }
   }
 }
 
-interface AuthNotesRouteRouteChildren {
+interface AuthRouteChildren {
   AuthNotesNoteIdRoute: typeof AuthNotesNoteIdRoute
   AuthNotesIndexRoute: typeof AuthNotesIndexRoute
-}
-
-const AuthNotesRouteRouteChildren: AuthNotesRouteRouteChildren = {
-  AuthNotesNoteIdRoute: AuthNotesNoteIdRoute,
-  AuthNotesIndexRoute: AuthNotesIndexRoute,
-}
-
-const AuthNotesRouteRouteWithChildren = AuthNotesRouteRoute._addFileChildren(
-  AuthNotesRouteRouteChildren,
-)
-
-interface AuthRouteChildren {
-  AuthNotesRouteRoute: typeof AuthNotesRouteRouteWithChildren
+  AuthSettingsAccountIndexRoute: typeof AuthSettingsAccountIndexRoute
+  AuthSettingsBillingIndexRoute: typeof AuthSettingsBillingIndexRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
-  AuthNotesRouteRoute: AuthNotesRouteRouteWithChildren,
+  AuthNotesNoteIdRoute: AuthNotesNoteIdRoute,
+  AuthNotesIndexRoute: AuthNotesIndexRoute,
+  AuthSettingsAccountIndexRoute: AuthSettingsAccountIndexRoute,
+  AuthSettingsBillingIndexRoute: AuthSettingsBillingIndexRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
