@@ -116,7 +116,7 @@ export function Note() {
                         <div className="flex-1 rounded-lg overflow-x-clip">
                             <Editor
                                 className="px-8 w-full focus:outline-none"
-                                placeholderClassName="absolute top-0 left-8 text-gray-400"
+                                placeholderClassName="absolute top-0 left-8 text-muted-foreground"
                                 initialContent={content}
                                 onChange={onEditorChange}
                             />

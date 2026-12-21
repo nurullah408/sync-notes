@@ -12,7 +12,7 @@ import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { SaveNote } from "../-hooks/useNoteProperties";
+import type { SaveNote } from "../../-hooks/useNoteProperties";
 import { NoteProperties } from "./NoteProperties";
 
 const SAVE_DELAY_MS = 500;

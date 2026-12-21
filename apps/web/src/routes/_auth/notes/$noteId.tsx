@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Note } from "./-components/noteId";
+import { Note } from "./-components/notes/noteId";
 
 export const Route = createFileRoute("/_auth/notes/$noteId")({
     component: NoteId,

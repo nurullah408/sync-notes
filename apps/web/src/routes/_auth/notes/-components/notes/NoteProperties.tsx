@@ -6,7 +6,7 @@ import {
     uniquePropertyName,
     type NoteProperty,
 } from "@sync-notes/shared";
-import { useNoteProperties, type SaveNote } from "../-hooks/useNoteProperties";
+import { useNoteProperties, type SaveNote } from "../../-hooks/useNoteProperties";
 import { AddPropertyMenu } from "./AddPropertyMenu";
 import { PropertyRow } from "./PropertyRow";
 

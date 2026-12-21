@@ -39,7 +39,7 @@ import {
 } from "@sync-notes/shared";
 import { Check, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useRef, useState, type KeyboardEvent } from "react";
-import type { EditProperties } from "../-hooks/useNoteProperties";
+import type { EditProperties } from "../../-hooks/useNoteProperties";
 
 type SelectPropertyEditorProps = {
     property: NoteProperty;

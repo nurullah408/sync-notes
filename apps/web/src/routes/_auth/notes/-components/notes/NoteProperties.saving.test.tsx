@@ -9,7 +9,7 @@ import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useNoteMutations } from "../-hooks/useNoteMutation";
+import { useNoteMutations } from "../../-hooks/useNoteMutation";
 import { NoteProperties } from "./NoteProperties";
 
 vi.mock("@/api/notes.api", () => ({ updateNote: vi.fn() }));

@@ -11,7 +11,7 @@ import { useId, useState } from "react";
 import type {
     EditProperties,
     PropertySaveMode,
-} from "../-hooks/useNoteProperties";
+} from "../../-hooks/useNoteProperties";
 import { SelectPropertyEditor } from "./SelectPropertyEditor";
 
 type PropertyValueEditorProps = {

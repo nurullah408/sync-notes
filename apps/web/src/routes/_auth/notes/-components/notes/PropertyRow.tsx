@@ -34,7 +34,7 @@ import {
     Trash2,
 } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import type { EditProperties } from "../-hooks/useNoteProperties";
+import type { EditProperties } from "../../-hooks/useNoteProperties";
 import { PropertyValueEditor } from "./PropertyValueEditor";
 
 type PropertyRowProps = {
