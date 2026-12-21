@@ -11,12 +11,14 @@ import { TransformResponseInterceptor } from './interceptors/transformResponse.i
 import { FoldersModule } from './folders/folders.module';
 import { MailModule } from './mail/mail.module';
 import { SidebarModule } from './sidebar/sidebar.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       envFilePath: '.env',
     }),
+    UsersModule,
     NotesModule,
     AuthModule,
     FoldersModule,

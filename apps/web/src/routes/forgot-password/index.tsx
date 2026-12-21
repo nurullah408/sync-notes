@@ -1,4 +1,3 @@
-import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
 import {
     Card,
@@ -37,13 +36,16 @@ function ForgotPassword() {
 
     const { mutate, isPending } = useMutation({
         mutationFn: async (data: ZFormValues) => {
-            const result = await apiClient(`${BASE_URL}/auth/forgot-password`, {
-                headers: {
-                    "content-type": "application/json",
+            const result = await apiClient(
+                `${BASE_URL}/users/forgot-password`,
+                {
+                    headers: {
+                        "content-type": "application/json",
+                    },
+                    method: "POST",
+                    body: JSON.stringify(data),
                 },
-                method: "POST",
-                body: JSON.stringify(data),
-            });
+            );
 
             if (!result.ok) {
                 const errorBody = await readJson<ApiErrorBody>(result);
@@ -76,7 +78,7 @@ function ForgotPassword() {
 
     return (
         <div className="h-full w-full flex flex-col">
-            <Header className={"px-4 py-4 border border-b justify-between"}>
+            <header className={"px-4 py-4 border border-b justify-between"}>
                 <div className="text-brand size-10">
                     <Link to="/">
                         <IconV1 className="w-full h-full" />
@@ -87,7 +89,7 @@ function ForgotPassword() {
                         Home
                     </Link>
                 </Button>
-            </Header>
+            </header>
             <Card className="w-[80%] lg:w-[50%] mx-auto mt-[5%]">
                 <CardHeader>
                     <CardTitle>Forgot Password</CardTitle>

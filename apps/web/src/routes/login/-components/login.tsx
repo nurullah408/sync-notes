@@ -5,7 +5,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BASE_URL } from "@/constants";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
 import {
     Card,
@@ -90,7 +89,9 @@ export function Login() {
 
     return (
         <div className="h-full w-full flex flex-col">
-            <Header className={"px-4 py-4 border border-b justify-between"}>
+            <header
+                className={"flex px-4 py-4 border border-b justify-between"}
+            >
                 <div className="text-brand size-10">
                     <Link to="/">
                         <IconV1 className="w-full h-full" />
@@ -101,7 +102,7 @@ export function Login() {
                         Home
                     </Link>
                 </Button>
-            </Header>
+            </header>
             <Card className="w-[80%] lg:w-[50%] mx-auto mt-[5%]">
                 <CardHeader>
                     <CardTitle>Login</CardTitle>

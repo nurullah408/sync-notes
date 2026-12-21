@@ -7,8 +7,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { CreateUserDto } from '../users/dto/create-user.dto';
 import { Prisma } from '../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -133,14 +132,6 @@ export class AuthService {
       },
     };
   }
-  // TODO: This endpoint will be used in the Admin Panel later
-  findAll() {
-    return `This action returns all auth`;
-  }
-  // TODO: This endpoint will be used in the Admin panel later.
-  findOne(id: number) {
-    return `This action returns a #${id} auth`;
-  }
 
   async signin(createUserDto: Omit<CreateUserDto, 'name'>, response: Response) {
     const user = await this.prisma.user.findUnique({
@@ -181,31 +172,6 @@ export class AuthService {
     }
   }
 
-  async update(userId: number, updateUserDto: UpdateUserDto) {
-    const user = await this.prisma.user.update({
-      data: {
-        ...updateUserDto,
-      },
-      where: {
-        id: userId,
-      },
-    });
-    if (!user) {
-      throw new HttpException('Not Found', HttpStatus.NOT_FOUND);
-    }
-    return user;
-  }
-
-  async remove(userId: number) {
-    const result = await this.prisma.user.delete({
-      where: {
-        id: userId,
-      },
-    });
-    // No user → Prisma throws P2025 → 404 via PrismaExceptionFilter.
-    return result;
-  }
-
   async refresh(userId: number, refreshToken: string) {
     const user = await this.prisma.user.findUnique({
       where: {
@@ -239,80 +205,6 @@ export class AuthService {
     await this.updateHashedRefreshToken(user.id, tokens.refresh_token);
 
     return tokens;
-  }
-
-  async forgotPassword(email: string) {
-    const user = await this.prisma.user.findUnique({
-      where: {
-        email,
-      },
-    });
-
-    if (!user) {
-      return {
-        message: 'If email exist, a reset link has been sent to your email',
-      };
-    }
-
-    const passwordResetToken = this.generateResetToken();
-
-    await this.prisma.user.update({
-      where: {
-        email,
-      },
-      data: {
-        passwordResetToken,
-        passwordResetTokenExpiresAt: new Date(Date.now() + 3600000),
-      },
-    });
-    const frontendUrl = this.configService.get<string>(
-      'FRONTEND_URL',
-      'http://localhost:5173',
-    );
-
-    await this.mailService.sendPasswordResetEmail(
-      email,
-      `${frontendUrl}/reset-password?token=${passwordResetToken}`,
-    );
-
-    return { message: 'Password reset email sent' };
-  }
-
-  async resetPassword(token: string, newPassword: string) {
-    const user = await this.prisma.user.findFirst({
-      where: {
-        passwordResetToken: token,
-      },
-    });
-
-    if (!user) {
-      throw new NotFoundException('Invalid reset token');
-    }
-
-    if (
-      user.passwordResetTokenExpiresAt &&
-      user.passwordResetTokenExpiresAt < new Date()
-    ) {
-      throw new ForbiddenException('Reset token has expired');
-    }
-
-    const hashedPassword = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
-
-    await this.prisma.user.update({
-      where: {
-        id: user.id,
-      },
-      data: {
-        password_hash: hashedPassword,
-        isVerified: true,
-        otpCode: null,
-        otpCodeExpiresAt: null,
-        passwordResetToken: null,
-        passwordResetTokenExpiresAt: null,
-      },
-    });
-
-    return { message: 'Password reset successfully' };
   }
 
   // Helper function to generate access and refresh tokens

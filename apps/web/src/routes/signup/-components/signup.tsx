@@ -37,7 +37,7 @@ export function Signup() {
 
     const { mutate, isPending } = useMutation({
         mutationFn: async (signupValues: ZFormValues) => {
-            const result = await fetch(`${BASE_URL}/auth/signup`, {
+            const result = await fetch(`${BASE_URL}/user/signup`, {
                 headers: {
                     "content-type": "application/json",
                 },
@@ -80,7 +80,9 @@ export function Signup() {
 
     return (
         <div className="h-full w-full flex flex-col">
-            <header className={"px-4 py-4 border border-b justify-between"}>
+            <header
+                className={"flex px-4 py-4 border border-b justify-between"}
+            >
                 <div className="text-brand size-10">
                     <Link to="/">
                         <IconV1 className="w-full h-full" />
