@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { SidebarContent, SidebarMenuItem } from "@/components/ui/sidebar";
 import { QUERY_KEYS } from "@/lib/query-keys";
 import { useQuery } from "@tanstack/react-query";
-import { FolderPlus, Plus } from "lucide-react";
+import { FolderPlus, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { createNewNote } from "@/lib/factories/notes.factory";
 import { useLocation, useNavigate } from "@tanstack/react-router";
@@ -19,6 +19,10 @@ export function NotesSidebarContent() {
     const location = useLocation();
 
     const openModal = useGlobalStore((state) => state.openModal);
+
+    const onOpenSearch = () => {
+        openModal("GLOBAL_SEARCH", null);
+    };
 
     const { data, isLoading } = useQuery({
         queryKey: QUERY_KEYS.sidebar,
@@ -142,6 +146,15 @@ export function NotesSidebarContent() {
 
     return (
         <SidebarContent className="px-2 mt-2">
+            <div>
+                <Button
+                    variant={"outline"}
+                    className="justify-start w-full rounded-md border-0 bg-background text-muted-foreground"
+                    onClick={onOpenSearch}
+                >
+                    <Search /> Search
+                </Button>
+            </div>
             <div className="flex items-center gap-2">
                 <Button
                     onClick={onCreateNewNote}

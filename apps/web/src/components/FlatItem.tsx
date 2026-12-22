@@ -42,7 +42,7 @@ export default function FlatItem({
                 />
                 <div
                     className={cn(
-                        "overflow-hidden mt-2 transition-[max-height,opacity] duration-300 ease-in-out",
+                        "mt-1 grid gap-1 items-center overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out",
                         collapsedFolders[item.id]
                             ? "max-h-0 opacity-0"
                             : "max-h-25 opacity-100",

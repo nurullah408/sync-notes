@@ -36,6 +36,7 @@ export function FolderSearchModal({ noteId, onClose }: FolderSearchModalProps) {
             id: noteId,
             folderId,
         });
+        onClose();
     };
 
     const folders = data?.data?.folders;

@@ -1,11 +1,12 @@
 import { useParams } from "@tanstack/react-router";
 import { SidebarTrigger, useSidebar } from "./ui/sidebar";
-import { useGlobalStore } from "@/store/store";
 import { useNoteMutations } from "@/routes/_auth/notes/-hooks/useNoteMutation";
-import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
-import { Check, CircleAlert, LoaderPinwheel, Search } from "lucide-react";
+import { Check, CircleAlert, LoaderPinwheel } from "lucide-react";
 import Profile from "./ProfileDropdown";
+import { cn } from "@/lib/utils";
+import { NoteBreadcrumbs } from "./NoteBreadcrumbs";
+import { BreadcrumbSeparator } from "./ui/breadcrumb";
 
 export default function NoteHeader() {
     const params = useParams({
@@ -15,15 +16,9 @@ export default function NoteHeader() {
 
     const { open, isMobile } = useSidebar();
 
-    const openModal = useGlobalStore((state) => state.openModal);
-
     const { updateNoteMutation } = useNoteMutations({ noteId: params?.noteId });
 
     const { isPending, isError } = updateNoteMutation;
-
-    const onOpenSearch = () => {
-        openModal("GLOBAL_SEARCH", null);
-    };
 
     const containerClass =
         "flex gap-1 items-center justify-between border rounded-2xl my-1 bg-muted";
@@ -32,22 +27,20 @@ export default function NoteHeader() {
         return (
             <div className={containerClass}>
                 {/* Note header left side */}
-                <div
-                    className={cn(
-                        "flex gap-1 items-center rounded-xl",
-                        !isMobile && open && "invisible pointer-events-none",
-                    )}
-                >
-                    <SidebarTrigger variant={"outline"} className="" />
+                <div className="flex items-center gap-1">
+                    <div
+                        className={cn(
+                            "flex gap-1 items-center rounded-xl",
+                            !isMobile &&
+                                open &&
+                                "invisible pointer-events-none",
+                        )}
+                    >
+                        <SidebarTrigger variant={"outline"} className="" />
+                    </div>
+                    <BreadcrumbSeparator className="-rotate-x-15" />
+                    <NoteBreadcrumbs />
                 </div>
-                <Button
-                    variant={"secondary"}
-                    className="justify-between w-[40%] border-x-2 rounded-[10px]"
-                    onClick={onOpenSearch}
-                >
-                    <Search />
-                    {"cmd+k"}
-                </Button>
                 {/* Note header right side */}
                 <div className="flex gap-1 items-center">
                     <div className="flex items-center gap-1">
@@ -70,22 +63,17 @@ export default function NoteHeader() {
     return (
         <div className={containerClass}>
             {/* Note header left side */}
-            <div
-                className={cn(
-                    "flex gap-1 items-center rounded-xl text-primary",
-                    !isMobile && open && "invisible pointer-events-none",
-                )}
-            >
-                <SidebarTrigger />
+            <div className="flex items-center gap-1">
+                <div
+                    className={cn(
+                        "flex gap-1 items-center rounded-xl text-primary",
+                        !isMobile && open && "invisible pointer-events-none",
+                    )}
+                >
+                    <SidebarTrigger />
+                </div>
+                <NoteBreadcrumbs noteId={params.noteId} />
             </div>
-            <Button
-                variant={"outline"}
-                className="justify-between w-[40%] rounded-2xl border-0 bg-background text-muted-foreground"
-                onClick={onOpenSearch}
-            >
-                <Search />
-                {"cmd+k"}
-            </Button>
             {/* Note header right side */}
             <div className="flex items-center">
                 <Profile />
