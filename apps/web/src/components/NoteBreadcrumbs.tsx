@@ -7,10 +7,12 @@ import {
     Breadcrumb,
     BreadcrumbItem,
     BreadcrumbList,
+    BreadcrumbPage,
     BreadcrumbSeparator,
 } from "./ui/breadcrumb";
-import { Link } from "@tanstack/react-router";
-import { FileText, Folder, Home } from "lucide-react";
+import { Link, useMatches } from "@tanstack/react-router";
+import { FileText, Folder, Home, Settings } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Skeleton } from "./ui/skeleton";
 import {
     DropdownMenu,
@@ -19,7 +21,54 @@ import {
     DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 
+/** Home › Settings › <current page> on settings routes, the note's folder path everywhere else. */
 export function NoteBreadcrumbs({ noteId }: { noteId?: string }) {
+    const page = useMatches()
+        .map((m) => m.staticData.settingsPage)
+        .find((p) => p !== undefined);
+
+    if (page) return <SettingsBreadcrumbs page={page} />;
+    return <NotePathBreadcrumbs {...(noteId ? { noteId } : {})} />;
+}
+
+function SettingsBreadcrumbs({
+    page,
+}: {
+    page: { label: string; icon: LucideIcon };
+}) {
+    const PageIcon = page.icon;
+    return (
+        <Breadcrumb>
+            <BreadcrumbList>
+                <BreadcrumbItem>
+                    <Link
+                        to="/notes"
+                        aria-label="Notes"
+                        className="rounded-md hover:bg-accent"
+                    >
+                        <Home className="size-4" />
+                    </Link>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                    <Link
+                        to="/settings/general"
+                        className="flex items-center gap-1 rounded-sm p-0.5 hover:bg-accent"
+                    >
+                        <Settings className="size-4" /> Settings
+                    </Link>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                    <PageIcon className="size-4" />
+                    <BreadcrumbPage>{page.label}</BreadcrumbPage>
+                </BreadcrumbItem>
+            </BreadcrumbList>
+        </Breadcrumb>
+    );
+}
+
+function NotePathBreadcrumbs({ noteId }: { noteId?: string }) {
     const { data, isLoading } = useQuery({
         queryKey: QUERY_KEYS.sidebar,
         queryFn: getSidebar,
