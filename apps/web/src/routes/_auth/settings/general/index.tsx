@@ -1,9 +1,11 @@
 import { SettingsLayout } from "@/components/settings-layout";
 import { SettingsPageHeader, SettingsRow } from "@/components/settings-row";
+import { Settings } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ThemeSelect } from "./-components/ThemeSelect";
 
 export const Route = createFileRoute("/_auth/settings/general/")({
+    staticData: { settingsPage: { label: "General", icon: Settings } },
     component: RouteComponent,
 });
 

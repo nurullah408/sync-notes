@@ -2,6 +2,7 @@ import { SettingsLayout } from "@/components/settings-layout";
 import { PasswordRow } from "./-components/PasswordRow";
 import { FieldGroup } from "@/components/ui/field";
 import { SettingsPageHeader, SettingsRow } from "@/components/settings-row";
+import { User } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Controller, useForm } from "react-hook-form";
 import { accountSchema } from "./-schema/schema";
@@ -14,6 +15,7 @@ import { authQueryOptions } from "@/lib/auth-query";
 type ZFormValues = z.infer<typeof accountSchema>;
 
 export const Route = createFileRoute("/_auth/settings/account/")({
+    staticData: { settingsPage: { label: "Account", icon: User } },
     component: RouteComponent,
 });
 

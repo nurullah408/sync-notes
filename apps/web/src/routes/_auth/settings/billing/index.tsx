@@ -1,8 +1,10 @@
 import { SettingsLayout } from "@/components/settings-layout";
 import { SettingsPageHeader } from "@/components/settings-row";
+import { CreditCard } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_auth/settings/billing/")({
+    staticData: { settingsPage: { label: "Billing", icon: CreditCard } },
     component: RouteComponent,
 });
 
