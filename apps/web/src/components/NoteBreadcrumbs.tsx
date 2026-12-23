@@ -10,7 +10,7 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from "./ui/breadcrumb";
-import { Link, useMatches } from "@tanstack/react-router";
+import { Link, useMatches, useParams } from "@tanstack/react-router";
 import { FileText, Folder, Home, Settings } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Skeleton } from "./ui/skeleton";
@@ -69,6 +69,10 @@ function SettingsBreadcrumbs({
 }
 
 function NotePathBreadcrumbs({ noteId }: { noteId?: string }) {
+    const params = useParams({ strict: false });
+
+    const hasParams = Object.keys(params).length > 0;
+
     const { data, isLoading } = useQuery({
         queryKey: QUERY_KEYS.sidebar,
         queryFn: getSidebar,
@@ -93,7 +97,7 @@ function NotePathBreadcrumbs({ noteId }: { noteId?: string }) {
                             <Home className="size-4" />
                         </Link>
                     </BreadcrumbItem>
-                    <BreadcrumbSeparator />
+                    {hasParams ? <BreadcrumbSeparator /> : null}
                     <BreadcrumbItem>
                         <Skeleton />
                     </BreadcrumbItem>
@@ -113,7 +117,7 @@ function NotePathBreadcrumbs({ noteId }: { noteId?: string }) {
                         <Home className="size-4" />
                     </Link>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator />
+                {hasParams ? <BreadcrumbSeparator /> : null}
                 {breadcrumbs.map((crumb) => {
                     if (crumb.type === "folder") {
                         return (

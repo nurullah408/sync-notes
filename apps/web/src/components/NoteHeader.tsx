@@ -27,7 +27,7 @@ export default function NoteHeader() {
         return (
             <div className={containerClass}>
                 {/* Note header left side */}
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-0.5">
                     <div
                         className={cn(
                             "flex gap-1 items-center rounded-xl",
@@ -38,7 +38,6 @@ export default function NoteHeader() {
                     >
                         <SidebarTrigger variant={"outline"} className="" />
                     </div>
-                    <BreadcrumbSeparator className="-rotate-x-15" />
                     <NoteBreadcrumbs />
                 </div>
                 {/* Note header right side */}
