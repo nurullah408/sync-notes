@@ -23,7 +23,7 @@ import {
   type NoteProperty,
   type PropertyType,
   type SelectOption,
-} from './note-properties';
+} from './NoteProperties';
 
 const OPT_A: SelectOption = { id: 'opt-a', name: 'A', color: 'default' };
 const OPT_B: SelectOption = { id: 'opt-b', name: 'B', color: 'chart-1' };

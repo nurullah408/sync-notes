@@ -1,1 +1,1 @@
-export * from './note-properties';
+export * from './NoteProperties';
