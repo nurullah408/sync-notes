@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { Prisma } from '../../generated/prisma/client';
-import { PrismaExceptionFilter } from './prisma-exception.filter';
+import { PrismaExceptionFilter } from './PrismaException.filter';
 
 const prismaError = (code: string, meta?: Record<string, unknown>) =>
   new Prisma.PrismaClientKnownRequestError('prisma error', {

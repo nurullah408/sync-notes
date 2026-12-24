@@ -3,7 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { Prisma } from './prisma/prisma.service';
-import { PrismaExceptionFilter } from './prisma/prisma-exception.filter';
+import { PrismaExceptionFilter } from './prisma/PrismaException.filter';
 import { NotesModule } from './notes/notes.module';
 import { AuthModule } from './auth/auth.module';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';

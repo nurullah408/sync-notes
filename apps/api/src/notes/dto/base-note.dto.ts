@@ -15,7 +15,7 @@ import { PROPERTY_LIMITS } from '@sync-notes/shared';
 import {
   NotePropertyDto,
   UniquePropertyNamesConstraint,
-} from './note-property.dto';
+} from './NoteProperty.dto';
 
 export class BaseNoteDto {
   @IsUUID()
