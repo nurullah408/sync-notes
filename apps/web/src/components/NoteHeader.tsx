@@ -6,7 +6,6 @@ import { Check, CircleAlert, LoaderPinwheel } from "lucide-react";
 import Profile from "./ProfileDropdown";
 import { cn } from "@/lib/utils";
 import { NoteBreadcrumbs } from "./NoteBreadcrumbs";
-import { BreadcrumbSeparator } from "./ui/breadcrumb";
 
 export default function NoteHeader() {
     const params = useParams({
@@ -21,7 +20,7 @@ export default function NoteHeader() {
     const { isPending, isError } = updateNoteMutation;
 
     const containerClass =
-        "flex gap-1 items-center justify-between border rounded-2xl my-1 bg-muted";
+        "flex gap-1 items-center justify-between border-b py-0.5 pr-4 mb-1 bg-muted";
 
     if (!params) {
         return (

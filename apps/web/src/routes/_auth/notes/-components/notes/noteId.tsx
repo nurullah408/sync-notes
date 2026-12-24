@@ -72,7 +72,7 @@ export function Note() {
     const content = note ? note.content : INITIAL_EDITOR_STATE;
 
     return (
-        <div className="px-2 border border-l-0 rounded rounded-l-none h-full w-full flex flex-col overflow-y-auto overflow-x-hidden overscroll-contain">
+        <div className="rounded rounded-l-none h-full w-full flex flex-col overflow-y-auto overflow-x-hidden overscroll-contain">
             <title>{`${note?.title || "Untitled"} | Sync Notes`}</title>
             <div className="sticky top-0 z-(--z-sticky) bg-background pb-2">
                 <NoteHeader />

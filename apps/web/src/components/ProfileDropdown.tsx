@@ -13,10 +13,9 @@ import { Separator } from "./ui/separator";
 
 interface IProfileProps {
     className?: string;
-    children?: ReactNode;
 }
 
-export default function Profile({ className = "", children }: IProfileProps) {
+export default function Profile({ className = "" }: IProfileProps) {
     const navigate = useNavigate();
 
     const data = useQuery(authQueryOptions);
@@ -63,7 +62,6 @@ export default function Profile({ className = "", children }: IProfileProps) {
                 align="end"
                 className={cn("rounded-lg max-w-40 gap-2 p-1", className)}
             >
-                {children}
                 <Button
                     variant="ghost"
                     onClick={onClickSettings}
