@@ -1,5 +1,5 @@
 import { requestPasswordReset } from "@/api/users.api";
-import { SettingsRow } from "@/components/settings-row";
+import { SettingsRow } from "@/components/SettingsRow";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/ApiError";
 import { useMutation } from "@tanstack/react-query";

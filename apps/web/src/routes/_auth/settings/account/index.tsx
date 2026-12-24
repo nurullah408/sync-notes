@@ -1,7 +1,7 @@
-import { SettingsLayout } from "@/components/settings-layout";
+import { SettingsLayout } from "@/components/SettingsLayout";
 import { PasswordRow } from "./-components/PasswordRow";
 import { FieldGroup } from "@/components/ui/field";
-import { SettingsPageHeader, SettingsRow } from "@/components/settings-row";
+import { SettingsPageHeader, SettingsRow } from "@/components/SettingsRow";
 import { User } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Controller, useForm } from "react-hook-form";

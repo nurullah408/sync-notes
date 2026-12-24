@@ -2,7 +2,7 @@ import { resetPassword } from "@/api/users.api";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { SettingsRow } from "@/components/settings-row";
+import { SettingsRow } from "@/components/SettingsRow";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";

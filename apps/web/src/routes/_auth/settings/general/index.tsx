@@ -1,5 +1,5 @@
-import { SettingsLayout } from "@/components/settings-layout";
-import { SettingsPageHeader, SettingsRow } from "@/components/settings-row";
+import { SettingsLayout } from "@/components/SettingsLayout";
+import { SettingsPageHeader, SettingsRow } from "@/components/SettingsRow";
 import { Settings } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ThemeSelect } from "./-components/ThemeSelect";

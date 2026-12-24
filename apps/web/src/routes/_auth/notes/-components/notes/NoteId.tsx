@@ -1,4 +1,4 @@
-import { Editor } from "@/components/lexical-editor";
+import { Editor } from "@/components/LexicalEditor";
 import { useDebouncedCallback } from "@/hooks/useDebounce.ts";
 import { INITIAL_EDITOR_STATE } from "@/lib/constants";
 import type { Note } from "@/types/entities/Note";

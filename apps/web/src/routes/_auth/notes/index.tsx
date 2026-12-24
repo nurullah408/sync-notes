@@ -5,7 +5,7 @@ import type { Note } from "@/types/entities/Note";
 import { useSidebarMutations } from "./-hooks/useSidebarMutations";
 import { createNewNote } from "@/lib/factories/notes.factory";
 import NoteHeader from "@/components/NoteHeader";
-import Layout from "@/components/layout";
+import Layout from "@/components/Layout";
 
 export const Route = createFileRoute("/_auth/notes/")({
     component: Index,

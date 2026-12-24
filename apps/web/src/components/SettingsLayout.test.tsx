@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { SettingsLayout } from "./settings-layout";
+import { SettingsLayout } from "./SettingsLayout";
 
 vi.mock("@/components/NoteHeader", () => ({
     default: () => <header data-testid="note-header" />,

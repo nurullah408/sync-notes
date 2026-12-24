@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { SettingsRow } from "./settings-row";
+import { SettingsRow } from "./SettingsRow";
 
 describe("SettingsRow", () => {
     it("should_link_the_label_to_the_control", () => {

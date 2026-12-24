@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Layout from "@/components/layout";
+import Layout from "@/components/Layout";
 import NoteHeader from "@/components/NoteHeader";
 
 /** Page frame for every settings page: the app header (sidebar toggle, search, profile) above scrolling content. */

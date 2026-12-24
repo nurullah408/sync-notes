@@ -1,5 +1,5 @@
-import { SettingsLayout } from "@/components/settings-layout";
-import { SettingsPageHeader } from "@/components/settings-row";
+import { SettingsLayout } from "@/components/SettingsLayout";
+import { SettingsPageHeader } from "@/components/SettingsRow";
 import { CreditCard } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 

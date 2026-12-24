@@ -10,7 +10,7 @@ import { Input } from "../ui/input";
 import { useQuery } from "@tanstack/react-query";
 import type { SearchNoteResult } from "@/types/NoteSearchResult";
 import { useNavigate } from "@tanstack/react-router";
-import { SanitizedHTMLMarkup } from "../sanitized-html-markup";
+import { SanitizedHTMLMarkup } from "../SanitizedHtmlMarkup";
 import { useDebouncedCallback } from "@/hooks/useDebounce";
 import { searchNotes } from "@/api/notes.api";
 

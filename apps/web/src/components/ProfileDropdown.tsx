@@ -5,7 +5,6 @@ import { BASE_URL } from "@/constants";
 import { queryClient } from "@/lib/query-client";
 import { useNavigate } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
-import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Avatar, AvatarFallback } from "./ui/avatar";
