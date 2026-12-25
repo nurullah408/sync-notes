@@ -84,7 +84,7 @@ export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
         },
         onError: (_error, _variables, context) => {
             // Show error for note if request fails.
-            if (context?.previousNote) {
+            if (context) {
                 showRetryCountdownToast(10, _error?.message);
             }
             // Roll back sidebar if request fails

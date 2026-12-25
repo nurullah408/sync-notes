@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import type { NoteProperty, PropertyType } from '@sync-notes/shared';
 import { E2E } from '../env';
 
-type StoredNote = { id: string; title: string; createdAt: string; properties: NoteProperty[] };
+type StoredNote = { id: string; title: string; folderId: string | null; createdAt: string; properties: NoteProperty[] };
 
 export const titleInput = (page: Page) => page.getByRole('textbox', { name: 'Note Title:' });
 

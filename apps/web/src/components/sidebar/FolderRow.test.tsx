@@ -39,6 +39,7 @@ function renderRow({ renaming }: { renaming: boolean }) {
                 editing={editing.has(folder.id)}
                 setEditing={setEditing}
                 onToggle={onToggle}
+                onAddNote={vi.fn()}
                 onDelete={vi.fn()}
             />
         );
@@ -91,5 +92,18 @@ describe("FolderRow", () => {
         await user.dblClick(screen.getByText("Work"));
 
         expect(onToggle).not.toHaveBeenCalled();
+    });
+});
+
+describe("FolderRow menu", () => {
+    it("should_focus_the_name_field_after_choosing_rename", async () => {
+        const { user } = renderRow({ renaming: false });
+
+        await user.click(
+            screen.getByRole("button", { name: "Options for Work" }),
+        );
+        await user.click(screen.getByRole("menuitem", { name: "Rename" }));
+
+        expect(await screen.findByRole("textbox")).toHaveFocus();
     });
 });

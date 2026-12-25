@@ -10,6 +10,10 @@ import { cn } from "@/lib/utils";
 import type { NoteItem } from "@/types/util-types/NoteItem";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Ellipsis, FileText, Move, Trash } from "lucide-react";
+import { useState } from "react";
+import { useNoteMutations } from "@/hooks/useNoteMutations";
+import { RenameInput } from "./RenameInput";
+import { RenameMenuItem } from "./RenameMenuItem";
 
 interface NoteRowProps {
     note: NoteItem;
@@ -22,42 +26,68 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
 
     const active = location.pathname.includes(`/notes/${note.id}`);
 
+    const [editing, setEditing] = useState(false);
+    const { updateNoteMutation } = useNoteMutations({ noteId: note.id });
+
+    const icon = (
+        <FileText
+            className={cn(
+                "h-full size-4 shrink-0",
+                active ? "text-primary-foreground" : "",
+            )}
+        />
+    );
+
     return (
         <SidebarMenuItem
             key={note.id}
             className={cn(
-                "flex items-center border relative rounded-xl overflow-hidden px-2",
+                "flex shrink-0 items-center border relative rounded-xl overflow-hidden px-2",
                 active ? "bg-primary text-primary-foreground" : "",
             )}
             style={{
                 marginLeft: `${note.depth * 16}px`,
             }}
         >
-            <SidebarMenuButton
-                asChild
-                className={cn(
-                    "p-0 hover:bg-transparent hover:text-none",
-                    active ? "bg-primary text-primary-foreground" : "",
-                )}
-            >
-                <Link
-                    className={cn(
-                        "flex-6 py-0.5 flex items-center gap-2 text-center rounded-l-xl overflow-hidden",
-                    )}
-                    to={`/notes/$noteId`}
-                    params={{ noteId: note.id }}
-                >
-                    <FileText
-                        className={cn(
-                            "h-full size-4",
-                            active ? "text-primary-foreground" : "",
-                        )}
+            {editing ? (
+                <div className="flex-6 flex h-9 items-center gap-2 overflow-hidden">
+                    {icon}
+                    <RenameInput
+                        name={note.title}
+                        label="Note name"
+                        onSave={(title) =>
+                            updateNoteMutation.mutate({
+                                id: note.id,
+                                title,
+                                updatedAt: new Date().toISOString(),
+                            })
+                        }
+                        onClose={() => setEditing(false)}
                     />
-                    <span className="text-ellipsis">{note.title}</span>
-                </Link>
-            </SidebarMenuButton>
+                </div>
+            ) : (
+                <SidebarMenuButton
+                    asChild
+                    className={cn(
+                        "p-0 hover:bg-transparent hover:text-none",
+                        active ? "bg-primary text-primary-foreground" : "",
+                    )}
+                >
+                    <Link
+                        className={cn(
+                            "flex-6 py-0.5 flex items-center gap-2 text-center rounded-l-xl overflow-hidden",
+                        )}
+                        to={`/notes/$noteId`}
+                        params={{ noteId: note.id }}
+                    >
+                        {icon}
+                        <span className="text-ellipsis">{note.title}</span>
+                    </Link>
+                </SidebarMenuButton>
+            )}
             <DropdownMenu>
                 <DropdownMenuTrigger
+                    aria-label={`Options for ${note.title}`}
                     className={cn(
                         "flex-0 rounded-md p-0.5 hover:bg-brand-500",
                         active ? "bg-primary text-primary-foreground" : "",
@@ -85,6 +115,7 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
                             Move Note
                         </Button>
                     </DropdownMenuItem>
+                    <RenameMenuItem onClick={() => setEditing(true)} />
                     <DropdownMenuItem asChild>
                         <Button
                             variant={"destructive"}

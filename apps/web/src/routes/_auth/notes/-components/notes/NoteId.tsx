@@ -4,7 +4,7 @@ import { INITIAL_EDITOR_STATE } from "@/lib/constants";
 import type { Note } from "@/types/entities/Note";
 import { useParams } from "@tanstack/react-router";
 import { $getRoot, type EditorState } from "lexical";
-import { type ChangeEvent } from "react";
+import { useEffect, useRef, type ChangeEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { noteQueryOptions } from "@/queries/notes.queries";
 import { NoteBodySkeleton, NoteTitleSkeleton } from "./NoteLoader";
@@ -20,6 +20,15 @@ export function Note() {
     const { updateNoteMutation } = useNoteMutations({ noteId: params.noteId });
 
     const note = data?.data;
+
+    // The title can also change from the sidebar while this note is open.
+    const titleRef = useRef<HTMLInputElement>(null);
+    const noteTitle = note?.title;
+    useEffect(() => {
+        const input = titleRef.current;
+        if (!input || noteTitle === undefined) return;
+        if (input !== document.activeElement) input.value = noteTitle;
+    }, [noteTitle]);
 
     const updateNoteTitle = useDebouncedCallback((title: string) => {
         updateNoteMutation.mutate({
@@ -81,6 +90,7 @@ export function Note() {
                             </label>
                             <input
                                 key={`${params.noteId}-${note ? "new" : "old"}`}
+                                ref={titleRef}
                                 id="noteTitle"
                                 name="noteTitle"
                                 className="px-8 text-3xl my-2 w-full border-none font-extrabold focus:outline-none"
