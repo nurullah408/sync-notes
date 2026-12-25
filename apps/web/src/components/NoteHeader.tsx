@@ -6,6 +6,7 @@ import { Check, CircleAlert, LoaderPinwheel } from "lucide-react";
 import Profile from "./ProfileDropdown";
 import { cn } from "@/lib/utils";
 import { NoteBreadcrumbs } from "./NoteBreadcrumbs";
+import { HeaderThemeMenu } from "./HeaderThemeMenu";
 
 export default function NoteHeader() {
     const params = useParams({
@@ -52,6 +53,7 @@ export default function NoteHeader() {
                             <Check className="text-accent-foreground size-4" />
                         )}
                     </div>
+                    <HeaderThemeMenu />
                     <Profile />
                 </div>
             </div>
@@ -73,7 +75,8 @@ export default function NoteHeader() {
                 <NoteBreadcrumbs noteId={params.noteId} />
             </div>
             {/* Note header right side */}
-            <div className="flex items-center">
+            <div className="flex items-center gap-1">
+                <HeaderThemeMenu />
                 <Profile />
             </div>
         </div>

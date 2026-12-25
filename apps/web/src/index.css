@@ -154,6 +154,22 @@ html:active-view-transition-type(slide-right) {
     }
 }
 
+/* View transitions: theme cross-fade (components/ThemeMenu.tsx). The whole page
+   fades as one layer, so named regions don't stack above the rest of it. The
+   duration token is 0ms under reduced motion. */
+html:active-view-transition-type(theme) {
+    & * {
+        view-transition-name: none !important;
+    }
+
+    &::view-transition-group(root),
+    &::view-transition-old(root),
+    &::view-transition-new(root) {
+        animation-duration: var(--duration-slow);
+        animation-timing-function: var(--ease-standard);
+    }
+}
+
 /* Decorative, so it keeps its own timing */
 .dot-grid {
     background-color: var(--background);

@@ -34,7 +34,7 @@ export function PasswordRow({ email }: { email: string }) {
                 disabled={isPending}
                 onClick={() => mutate()}
             >
-                Send reset link
+                Reset Password
             </Button>
             {isSuccess && (
                 <p role="status" className="text-sm text-muted-foreground">

@@ -64,4 +64,21 @@ describe("ThemeSelect", () => {
 
         expect(localStorage.getItem("theme")).toBe("dark");
     });
+
+    // A view transition snapshots the page as soon as `update` returns.
+    it("should_apply_the_theme_before_the_view_transition_captures_it", async () => {
+        let darkAtCapture = false;
+        const startViewTransition = ({ update }: { update: () => void }) => {
+            update();
+            darkAtCapture = document.documentElement.classList.contains("dark");
+        };
+        Object.assign(document, { startViewTransition });
+        vi.stubGlobal("CSS", { supports: () => true });
+        renderSelect();
+
+        await choose("Dark");
+
+        Reflect.deleteProperty(document, "startViewTransition");
+        expect(darkAtCapture).toBe(true);
+    });
 });

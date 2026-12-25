@@ -43,38 +43,16 @@ function activeOf(name: string) {
 }
 
 describe("SettingsSidebarContent", () => {
-    it("should_mark_account_active_on_the_account_route", () => {
-        currentPath = "/settings/account";
+    it.each([
+        ["/settings/general", "General", "true"],
+        ["/settings/account", "Account", "true"],
+        ["/settings/billing", "Billing", "true"],
+        ["/settings/account", "General", "false"],
+        ["/settings/account", "Billing", "false"],
+    ])("on %s should_set_%s_active_to_%s", (path, name, active) => {
+        currentPath = path;
         renderSidebar();
 
-        expect(activeOf("Account")).toHaveAttribute("data-active", "true");
-    });
-
-    it("should_not_mark_billing_active_on_the_account_route", () => {
-        currentPath = "/settings/account";
-        renderSidebar();
-
-        expect(activeOf("Billing")).toHaveAttribute("data-active", "false");
-    });
-
-    it("should_mark_billing_active_on_the_billing_route", () => {
-        currentPath = "/settings/billing";
-        renderSidebar();
-
-        expect(activeOf("Billing")).toHaveAttribute("data-active", "true");
-    });
-
-    it("should_mark_general_active_on_the_general_route", () => {
-        currentPath = "/settings/general";
-        renderSidebar();
-
-        expect(activeOf("General")).toHaveAttribute("data-active", "true");
-    });
-
-    it("should_not_mark_general_active_on_the_account_route", () => {
-        currentPath = "/settings/account";
-        renderSidebar();
-
-        expect(activeOf("General")).toHaveAttribute("data-active", "false");
+        expect(activeOf(name)).toHaveAttribute("data-active", active);
     });
 });

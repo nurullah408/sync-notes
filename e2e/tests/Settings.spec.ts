@@ -6,14 +6,14 @@ test('the chosen theme is applied and survives a reload', async ({ page }) => {
   const html = page.locator('html');
 
   // Act: pick Dark.
-  await page.getByRole('button', { name: 'Theme' }).click();
+  await page.getByRole('button', { name: 'Theme', exact: true }).click();
   await page.getByRole('menuitemradio', { name: 'Dark' }).click();
 
   // Assert: applied now, and still applied after a reload.
   await expect(html).toHaveClass(/dark/);
   await page.reload();
   await expect(html).toHaveClass(/dark/);
-  await expect(page.getByRole('button', { name: 'Theme' })).toHaveText('Dark');
+  await expect(page.getByRole('button', { name: 'Theme', exact: true })).toHaveText('Dark');
 });
 
 test('the Account page offers a password reset link for the signed-in user', async ({ page }) => {

@@ -46,41 +46,17 @@ describe("NoteBreadcrumbs on settings pages", () => {
         );
     });
 
-    it("should_mark_account_as_the_current_page_on_the_account_route", () => {
-        currentPath = "/settings/account";
+    it.each([
+        "/settings/general",
+        "/settings/account",
+        "/settings/billing",
+        // Declares only its own staticData.
+        "/settings/integrations",
+    ] as const)("should_mark_the_current_page_on_%s", (path) => {
+        currentPath = path;
         render(<NoteBreadcrumbs />);
 
-        expect(screen.getByText("Account")).toHaveAttribute(
-            "aria-current",
-            "page",
-        );
-    });
-
-    it("should_mark_billing_as_the_current_page_on_the_billing_route", () => {
-        currentPath = "/settings/billing";
-        render(<NoteBreadcrumbs />);
-
-        expect(screen.getByText("Billing")).toHaveAttribute(
-            "aria-current",
-            "page",
-        );
-    });
-
-    it("should_mark_general_as_the_current_page_on_the_general_route", () => {
-        currentPath = "/settings/general";
-        render(<NoteBreadcrumbs />);
-
-        expect(screen.getByText("General")).toHaveAttribute(
-            "aria-current",
-            "page",
-        );
-    });
-
-    it("should_show_a_page_that_only_declares_its_own_static_data", () => {
-        currentPath = "/settings/integrations";
-        render(<NoteBreadcrumbs />);
-
-        expect(screen.getByText("Integrations")).toHaveAttribute(
+        expect(screen.getByText(PAGES[path].label)).toHaveAttribute(
             "aria-current",
             "page",
         );
