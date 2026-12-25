@@ -5,22 +5,21 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { useSidebarMutations } from "@/hooks/useSidebarMutations";
 import { cn } from "@/lib/utils";
 import type { FolderItem } from "@/types/util-types/FolderItem";
-import { Ellipsis, FolderClosed, FolderOpen, Trash } from "lucide-react";
 import {
-    useEffect,
-    useRef,
-    useState,
-    type ChangeEvent,
-    type Dispatch,
-    type KeyboardEvent,
-    type MouseEvent,
-    type SetStateAction,
-} from "react";
+    ChevronsRight,
+    Ellipsis,
+    FilePlus,
+    FolderClosed,
+    FolderOpen,
+    Trash,
+} from "lucide-react";
+import type { Dispatch, MouseEvent, SetStateAction } from "react";
+import { RenameInput } from "./RenameInput";
+import { RenameMenuItem } from "./RenameMenuItem";
 
 interface FolderRowProps {
     folder: FolderItem;
@@ -28,6 +27,7 @@ interface FolderRowProps {
     editing: boolean;
     setEditing: Dispatch<SetStateAction<Set<string>>>;
     onToggle: () => void;
+    onAddNote: (folderId: string) => Promise<void>;
     onDelete: (itemType: "folder", itemId: string) => Promise<void>;
 }
 
@@ -37,11 +37,9 @@ export function FolderRow({
     editing,
     setEditing,
     onToggle,
+    onAddNote,
     onDelete,
 }: FolderRowProps) {
-    const inputRef = useRef<HTMLInputElement>(null);
-    const [name, setName] = useState(folder.name);
-
     const { updateFolderMutation } = useSidebarMutations();
 
     const setIsEditing = (editing: boolean) => {
@@ -62,46 +60,30 @@ export function FolderRow({
         }
     };
 
+    const FolderIcon = isOpen ? FolderOpen : FolderClosed;
+
+    const onToggleClick = () => {
+        if (!editing) onToggle();
+    };
+
+    const onMouseDown = (event: MouseEvent) => {
+        if (editing && !(event.target instanceof HTMLInputElement)) {
+            event.preventDefault();
+        }
+    };
+
     const onDoubleClick = (event: MouseEvent) => {
+        if (editing) return;
         event.preventDefault();
+        event.stopPropagation();
         setIsEditing(true);
-        inputRef.current?.focus();
     };
-
-    const onChange = (event: ChangeEvent<HTMLInputElement>) => {
-        event.preventDefault();
-        setName(event.currentTarget.value);
-    };
-
-    const handleSave = async () => {
-        if (name.trim() && name !== folder.name) {
-            await updateFolderMutation.mutateAsync({ id: folder.id, name });
-        }
-        setIsEditing(false);
-    };
-
-    const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === "Enter") {
-            void handleSave();
-            return;
-        }
-        if (event.key === "Escape") {
-            setName(folder.name);
-            setIsEditing(false);
-        }
-    };
-
-    useEffect(() => {
-        if (!editing) return;
-        inputRef?.current?.select();
-        inputRef?.current?.focus();
-    }, [editing]);
 
     return (
         <SidebarMenuItem
             key={folder.id}
             className={cn(
-                "flex items-center border relative rounded-xl overflow-hidden px-2",
+                "flex shrink-0 items-center border relative rounded-xl overflow-hidden px-2",
             )}
         >
             <SidebarMenuButton
@@ -109,27 +91,49 @@ export function FolderRow({
                 className={cn(
                     "p-0 overflow-hidden hover:bg-transparent hover:text-none",
                 )}
-                onClick={onToggle}
             >
                 <div
                     className={cn(
                         "flex-6 flex items-center gap-2 text-center rounded-l-xl overflow-hidden",
                     )}
+                    onMouseDown={onMouseDown}
                     onDoubleClick={onDoubleClick}
                 >
-                    {isOpen ? (
-                        <FolderOpen className="size-4" />
-                    ) : (
-                        <FolderClosed className="size-4" />
-                    )}
+                    <button
+                        type="button"
+                        aria-label={`${isOpen ? "Collapse" : "Expand"} ${folder.name}`}
+                        aria-expanded={isOpen}
+                        className="group/toggle rounded-md p-1 transition-colors duration-(--duration-fast) ease-standard hover:bg-accent hover:text-accent-foreground"
+                        onClick={onToggleClick}
+                        onDoubleClick={(event) => event.stopPropagation()}
+                    >
+                        <FolderIcon
+                            className={cn(
+                                "size-4",
+                                !editing &&
+                                    "group-hover/menu-item:hidden group-focus-visible/toggle:hidden",
+                            )}
+                        />
+                        {!editing && (
+                            <ChevronsRight
+                                className={cn(
+                                    "hidden size-4 transition-transform duration-(--duration-fast) ease-standard group-hover/menu-item:block group-focus-visible/toggle:block",
+                                    isOpen && "rotate-90",
+                                )}
+                            />
+                        )}
+                    </button>
                     {editing ? (
-                        <Input
-                            className="text-ellipsis"
-                            ref={inputRef}
-                            value={name}
-                            onChange={onChange}
-                            onBlur={handleSave}
-                            onKeyDown={onKeyDown}
+                        <RenameInput
+                            name={folder.name}
+                            label="Folder name"
+                            onSave={(name) =>
+                                updateFolderMutation.mutate({
+                                    id: folder.id,
+                                    name,
+                                })
+                            }
+                            onClose={() => setIsEditing(false)}
                         />
                     ) : (
                         <span className="text-ellipsis"> {folder.name}</span>
@@ -138,6 +142,7 @@ export function FolderRow({
             </SidebarMenuButton>
             <DropdownMenu>
                 <DropdownMenuTrigger
+                    aria-label={`Options for ${folder.name}`}
                     className={cn(
                         "flex-0 rounded-md p-0.5 hover:bg-brand hover:text-brand-foreground",
                     )}
@@ -147,8 +152,19 @@ export function FolderRow({
                 <DropdownMenuContent
                     align="end"
                     sideOffset={10}
-                    className="rounded-lg"
+                    className="flex flex-col gap-2 rounded-lg"
                 >
+                    <DropdownMenuItem asChild>
+                        <Button
+                            variant={"outline"}
+                            className="w-full rounded-sm"
+                            onClick={() => onAddNote(folder.id)}
+                        >
+                            <FilePlus className="size-4" />
+                            New note
+                        </Button>
+                    </DropdownMenuItem>
+                    <RenameMenuItem onClick={() => setIsEditing(true)} />
                     <DropdownMenuItem asChild>
                         <Button
                             variant={"destructive"}

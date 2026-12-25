@@ -12,6 +12,7 @@ type FlatItemProps = {
     editingFolders: Set<string>;
     setEditingFolders: Dispatch<SetStateAction<Set<string>>>;
     toggleFolder: (folderId: string) => void;
+    onAddNote: (folderId: string) => Promise<void>;
     onMoveNote: (noteId: string) => void;
     onDelete: (itemType: "folder" | "note", itemId: string) => Promise<void>;
 };
@@ -23,6 +24,7 @@ export default function FlatItem({
     editingFolders,
     setEditingFolders,
     toggleFolder,
+    onAddNote,
     onMoveNote,
     onDelete,
 }: FlatItemProps) {
@@ -35,6 +37,7 @@ export default function FlatItem({
                 <FolderRow
                     folder={{ ...item }}
                     isOpen={!collapsedFolders[item.id]}
+                    onAddNote={onAddNote}
                     onDelete={onDelete}
                     editing={editingFolders.has(item.id)}
                     setEditing={setEditingFolders}
@@ -42,20 +45,24 @@ export default function FlatItem({
                 />
                 <div
                     className={cn(
-                        "mt-1 grid gap-1 items-center overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out",
+                        "mt-1 grid transition-[grid-template-rows,opacity] duration-(--duration-slow) ease-standard",
                         collapsedFolders[item.id]
-                            ? "max-h-0 opacity-0"
-                            : "max-h-25 opacity-100",
+                            ? "grid-rows-[0fr] opacity-0"
+                            : "grid-rows-[1fr] opacity-100",
                     )}
                 >
-                    {folderChildren.map((note: NoteItem) => (
-                        <NoteRow
-                            key={note.id}
-                            note={{ ...note }}
-                            onMoveNote={(noteId: string) => onMoveNote(noteId)}
-                            onDelete={onDelete}
-                        />
-                    ))}
+                    <div className="grid min-h-0 gap-1 overflow-hidden">
+                        {folderChildren.map((note: NoteItem) => (
+                            <NoteRow
+                                key={note.id}
+                                note={{ ...note }}
+                                onMoveNote={(noteId: string) =>
+                                    onMoveNote(noteId)
+                                }
+                                onDelete={onDelete}
+                            />
+                        ))}
+                    </div>
                 </div>
             </div>
         );

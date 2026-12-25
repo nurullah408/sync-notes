@@ -47,8 +47,11 @@ export function NotesSidebarContent() {
         }));
     };
 
-    const onCreateNewNote = async () => {
-        const note = createNewNote();
+    const onCreateNewNote = async (folderId: string | null = null) => {
+        const note = createNewNote({ folderId });
+        if (folderId) {
+            setCollapsedFolders((prev) => ({ ...prev, [folderId]: false }));
+        }
         await createNoteMutation.mutateAsync(note);
         await navigate({ to: `/notes/$noteId`, params: { noteId: note.id } });
     };
@@ -152,7 +155,7 @@ export function NotesSidebarContent() {
             </div>
             <div className="flex items-center gap-2">
                 <Button
-                    onClick={onCreateNewNote}
+                    onClick={() => onCreateNewNote()}
                     variant="outline"
                     size="icon-sm"
                     className="rounded-[10px]"
@@ -183,6 +186,7 @@ export function NotesSidebarContent() {
                           editingFolders,
                           setEditingFolders,
                           toggleFolder,
+                          onAddNote: onCreateNewNote,
                           onMoveNote,
                           onDelete,
                       }),
