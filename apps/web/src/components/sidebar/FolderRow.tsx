@@ -62,8 +62,20 @@ export function FolderRow({
         }
     };
 
+    const onToggleClick = () => {
+        if (!editing) onToggle();
+    };
+
+    const onMouseDown = (event: MouseEvent) => {
+        if (editing && event.target !== inputRef.current) {
+            event.preventDefault();
+        }
+    };
+
     const onDoubleClick = (event: MouseEvent) => {
+        if (editing) return;
         event.preventDefault();
+        event.stopPropagation();
         setIsEditing(true);
         inputRef.current?.focus();
     };
@@ -109,19 +121,28 @@ export function FolderRow({
                 className={cn(
                     "p-0 overflow-hidden hover:bg-transparent hover:text-none",
                 )}
-                onClick={onToggle}
             >
                 <div
                     className={cn(
                         "flex-6 flex items-center gap-2 text-center rounded-l-xl overflow-hidden",
                     )}
+                    onMouseDown={onMouseDown}
                     onDoubleClick={onDoubleClick}
                 >
-                    {isOpen ? (
-                        <FolderOpen className="size-4" />
-                    ) : (
-                        <FolderClosed className="size-4" />
-                    )}
+                    <button
+                        type="button"
+                        aria-label={`${isOpen ? "Collapse" : "Expand"} ${folder.name}`}
+                        aria-expanded={isOpen}
+                        className="rounded-md p-1 transition-colors duration-(--duration-fast) ease-(--ease-standard) hover:bg-accent hover:text-accent-foreground"
+                        onClick={onToggleClick}
+                        onDoubleClick={(event) => event.stopPropagation()}
+                    >
+                        {isOpen ? (
+                            <FolderOpen className="size-4" />
+                        ) : (
+                            <FolderClosed className="size-4" />
+                        )}
+                    </button>
                     {editing ? (
                         <Input
                             className="text-ellipsis"
