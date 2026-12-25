@@ -56,7 +56,7 @@ proposal, not as a description of the current code.
 
 - Theme lives in `EDITOR_THEME` (`src/lib/constants.ts`); Lexical resolves `theme.<key>` at
   runtime, so an invalid class or key fails silently.
-- Plugins in `src/lib/lexical/plugins/` are mounted in `src/components/lexical-editor.tsx`.
+- Plugins in `src/lib/lexical/plugins/` are mounted in `src/components/LexicalEditor.tsx`.
 - Overlays follow one rule set: never unmount a Radix root to close it, never add
   `document`-level dismissal listeners, and let `modal` handle scroll locking.
   See [`AGENTS.md`](AGENTS.md) and `.agents/skills/editor-plugin/SKILL.md`.

@@ -71,7 +71,10 @@ function RouteComponent() {
                         <IconV1 aria-hidden className="size-7 text-brand" />
                         SyncNotes
                     </Link>
-                    <nav aria-label="Account" className="flex items-center gap-1">
+                    <nav
+                        aria-label="Account"
+                        className="flex items-center gap-1"
+                    >
                         <Button
                             variant="ghost"
                             nativeButton={false}
@@ -82,7 +85,10 @@ function RouteComponent() {
                                     preload={false}
                                 />
                             }
-                            className={cn("h-8 px-3 text-sm", INTERACTIVE_SURFACE)}
+                            className={cn(
+                                "h-8 px-3 text-sm",
+                                INTERACTIVE_SURFACE,
+                            )}
                         >
                             Log in
                         </Button>
@@ -139,8 +145,9 @@ function RouteComponent() {
                     </Block>
                     <Block>
                         <p>
-                            Type <code className={EDITOR_THEME.text.code}>/</code>{" "}
-                            on an empty line to add a heading, list, quote or
+                            Type{" "}
+                            <code className={EDITOR_THEME.text.code}>/</code> on
+                            an empty line to add a heading, list, quote or
                             table. Or start a line with a Markdown shortcut:
                         </p>
                     </Block>
@@ -172,7 +179,11 @@ function RouteComponent() {
                                 <tbody>
                                     {SHORTCUTS.map((shortcut) => (
                                         <tr key={shortcut.type}>
-                                            <td className={EDITOR_THEME.tableCell}>
+                                            <td
+                                                className={
+                                                    EDITOR_THEME.tableCell
+                                                }
+                                            >
                                                 <code
                                                     className={
                                                         EDITOR_THEME.text.code
@@ -181,7 +192,11 @@ function RouteComponent() {
                                                     {shortcut.type}
                                                 </code>
                                             </td>
-                                            <td className={EDITOR_THEME.tableCell}>
+                                            <td
+                                                className={
+                                                    EDITOR_THEME.tableCell
+                                                }
+                                            >
                                                 {shortcut.result}
                                             </td>
                                         </tr>
@@ -212,10 +227,11 @@ function RouteComponent() {
                     </Block>
                     <Block>
                         <p>
-                            The status, tags and date at the top of this page are
-                            properties. A note can have text, number, select,
-                            multi-select, checkbox, URL, email and created-time
-                            properties, and they save just like the text does.
+                            The status, tags and date at the top of this page
+                            are properties. A note can have text, number,
+                            select, multi-select, checkbox, URL, email and
+                            created-time properties, and they save just like the
+                            text does.
                         </p>
                     </Block>
 
@@ -291,7 +307,10 @@ function NotePropertyList() {
                 return (
                     <div key={property.name} className="flex items-start gap-2">
                         <dt className="flex w-32 shrink-0 items-start gap-1.5 text-muted-foreground sm:w-44">
-                            <Icon aria-hidden className="mt-2.5 size-3.5 shrink-0" />
+                            <Icon
+                                aria-hidden
+                                className="mt-2.5 size-3.5 shrink-0"
+                            />
                             <span className="flex h-8 items-center px-1 text-sm">
                                 {property.name}
                             </span>

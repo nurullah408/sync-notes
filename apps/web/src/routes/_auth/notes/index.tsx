@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import type { Note } from "@/types/entities/Note";
 import { useSidebarMutations } from "./-hooks/useSidebarMutations";
 import { createNewNote } from "@/lib/factories/notes.factory";
-import NoteHeader from "./-components/NoteHeader";
+import NoteHeader from "@/components/NoteHeader";
+import Layout from "@/components/Layout";
 
 export const Route = createFileRoute("/_auth/notes/")({
     component: Index,
@@ -29,12 +30,12 @@ function Index() {
     };
 
     return (
-        <div className="[view-transition-name:main-content] w-full h-full flex flex-col overflow-hidden bg-background">
+        <Layout>
             {/* Dynamic Header Toolbar Row */}
             <NoteHeader />
             {/* Center Empty State Canvas Layout */}
             <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-slate-50/30 dark:bg-zinc-950/20">
-                <div className="p-4 bg-white dark:bg-zinc-900 shadow-sm border rounded-2xl text-muted-foreground/60 mb-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
+                <div className="p-4 bg-card shadow-sm border rounded-2xl text-muted-foreground/60 mb-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
                     <FilePlus className="size-8" />
                 </div>
 
@@ -53,6 +54,6 @@ function Index() {
                     <Plus className="size-4" /> Create Fresh Note
                 </Button>
             </div>
-        </div>
+        </Layout>
     );
 }

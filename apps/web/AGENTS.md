@@ -8,7 +8,7 @@ Vite + React 19 SPA, no SSR. `src/main.tsx` → `src/App.tsx`.
 | --- | --- |
 | `src/routes/**` | TanStack Router, file-based. `src/routeTree.gen.ts` is generated. |
 | `src/components/ui/**` | shadcn/Radix primitives, generated — pass `className`, don't restyle in place |
-| `src/components/**` | app components (`lexical-editor.tsx`, `modals/`, `sidebar`) |
+| `src/components/**` | app components (`LexicalEditor.tsx`, `modals/`, `sidebar`) |
 | `src/lib/lexical/**` | editor: `utils.ts` (node helpers), `plugins/**`, `classes/**` |
 | `src/api/*.api.ts` | thin API functions; `src/lib/api-client.ts` wraps them |
 | `src/lib/query-keys.ts` | TanStack Query keys — always come through here |
@@ -22,9 +22,9 @@ runtime, so a wrong key or a class that doesn't compile fails **silently** — c
 
 Registered nodes: `HeadingNode`, `QuoteNode`, `ListNode`, `ListItemNode`, `CodeNode`,
 `CodeHighlightNode`, `TableNode`, `TableCellNode`, `TableRowNode`. A new node means: node
-list in `lexical-editor.tsx` + theme key + markdown transformer if it should round-trip.
+list in `LexicalEditor.tsx` + theme key + markdown transformer if it should round-trip.
 
-Plugins live in `src/lib/lexical/plugins/` and are mounted in `lexical-editor.tsx`.
+Plugins live in `src/lib/lexical/plugins/` and are mounted in `LexicalEditor.tsx`.
 
 ### Overlay rules (each one of these was a real bug)
 

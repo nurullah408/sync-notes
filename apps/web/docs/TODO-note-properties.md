@@ -30,7 +30,7 @@ Checkbox, URL, Email, Created Time.
 GIN index later if server-side property filtering is ever needed. The column default also
 backfills existing rows, so no data migration is needed.
 
-Defined once in **`packages/shared/src/note-properties.ts`** (`@sync-notes/shared`) and
+Defined once in **`packages/shared/src/NoteProperties.ts`** (`@sync-notes/shared`) and
 imported by both apps — never copied. The package also holds `PROPERTY_TYPES`,
 `OPTION_COLORS`, `PROPERTY_LIMITS`, `propertyValueError` (the value rules below),
 `defaultValueFor`, `createProperty`, `uniquePropertyName` and the pure edit helpers
@@ -144,7 +144,7 @@ rewrite a note's primary key.
 
 ### DTOs
 
-- **New** `apps/api/src/notes/dto/note-property.dto.ts`:
+- **New** `apps/api/src/notes/dto/NoteProperty.dto.ts`:
     - `SelectOptionDto`: `id` `@IsUUID`; `name` `@IsString` `@IsNotEmpty` `@MaxLength(100)`;
       `color` `@IsIn([...OPTION_COLORS])`.
     - `NotePropertyDto`: `id` `@IsUUID`; `name` `@IsString` `@IsNotEmpty` `@MaxLength(100)`;
@@ -295,13 +295,13 @@ What covers what (every suite was checked by planting the bug it guards):
 
 | Suite | Covers |
 | --- | --- |
-| `packages/shared/src/note-properties.test.ts` | Value rules per type, edit helpers (never mutate input), and a fast-check property test: random edit sequences keep every property valid |
-| `apps/api/src/notes/dto/note-property.dto.spec.ts` | DTOs through the real `ValidationPipe` (main.ts options): properties-only PATCH, every type's defaults, invalid values → 400, unknown keys stripped, no `"false"` → `true` coercion |
-| `apps/api/src/notes/note-properties.persistence.spec.ts` | No body `id` written, plain JSON stored, omitted properties untouched; sync: invalid payloads write nothing, properties-only updates apply |
+| `packages/shared/src/NoteProperties.test.ts` | Value rules per type, edit helpers (never mutate input), and a fast-check property test: random edit sequences keep every property valid |
+| `apps/api/src/notes/dto/NoteProperty.dto.spec.ts` | DTOs through the real `ValidationPipe` (main.ts options): properties-only PATCH, every type's defaults, invalid values → 400, unknown keys stripped, no `"false"` → `true` coercion |
+| `apps/api/src/notes/NoteProperties.persistence.spec.ts` | No body `id` written, plain JSON stored, omitted properties untouched; sync: invalid payloads write nothing, properties-only updates apply |
 | `apps/api/src/notes/sync.service.spec.ts` | Per-record transactions under Postgres abort semantics, acknowledgement rules, downstream paging |
-| `apps/api/src/prisma/prisma-exception.filter.spec.ts` | Missing record → 404 over HTTP |
+| `apps/api/src/prisma/PrismaException.filter.spec.ts` | Missing record → 404 over HTTP |
 | `apps/web/.../NoteProperties.test.tsx`, `NoteProperties.saving.test.tsx` | Autosave ordering, unmount/note-switch flush, editors, renames, menus, options; queued saves with the real mutation |
-| `e2e/tests/note-properties.spec.ts` | Every type survives a reload; a debounced edit survives leaving the note; invalid URL never stored; pane scroll with pinned header and title |
+| `e2e/tests/NoteProperties.spec.ts` | Every type survives a reload; a debounced edit survives leaving the note; invalid URL never stored; pane scroll with pinned header and title |
 
 ## Decisions
 

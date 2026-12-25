@@ -5,7 +5,7 @@ description: Add or change a Lexical editor plugin in apps/web (toolbars, menus,
 
 # Editor plugins
 
-Scope: `apps/web/src/lib/lexical/**`, `apps/web/src/components/lexical-editor.tsx`, and the
+Scope: `apps/web/src/lib/lexical/**`, `apps/web/src/components/LexicalEditor.tsx`, and the
 `EDITOR_THEME` object in `apps/web/src/lib/constants.ts`.
 
 Read `apps/web/AGENTS.md` first for the overlay and measurement rules — this skill is the
@@ -67,7 +67,7 @@ can also reach by keyboard | `DropdownMenuTrigger` on that button |
    `z-(--z-dropdown)`, `rounded-md`, `no-scrollbar`). `radius-*` and `scrollbar-width-none`
    do not exist. Merge with `cn()`.
 
-9. **Register** the plugin in `components/lexical-editor.tsx`, after the nodes/plugins it
+9. **Register** the plugin in `components/LexicalEditor.tsx`, after the nodes/plugins it
    depends on.
 
 ## Verify

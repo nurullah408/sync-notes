@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { Login } from "./-components/login";
+import { Login } from "./-components/Login";
 import { authQueryOptions } from "@/lib/auth-query";
 import { Loader } from "lucide-react";
 
