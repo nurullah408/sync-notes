@@ -19,7 +19,9 @@ vi.mock("@tanstack/react-router", () => ({
 beforeEach(() => {
     vi.mocked(resetPassword).mockReset();
     vi.mocked(resetPassword).mockResolvedValue({
-        message: "Password reset successfully",
+        statusCode: 200,
+        message: "sent",
+        data: { message: "Password reset successfully" },
     });
 });
 

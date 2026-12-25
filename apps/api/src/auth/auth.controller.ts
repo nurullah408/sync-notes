@@ -14,7 +14,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import { Throttle } from '@nestjs/throttler';
 import { ResendOtpDto } from './dto/resend-otp.dto';
-import { CreateUserDto } from '@/users/dto/create-user.dto';
+import { SigninDto } from './dto/signin.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -22,10 +22,10 @@ export class AuthController {
 
   @Post('signin')
   async signin(
-    @Body() createUserDto: Omit<CreateUserDto, 'name'>,
+    @Body() signinDto: SigninDto,
     @Res({ passthrough: true }) response: Response,
   ) {
-    return this.authService.signin(createUserDto, response);
+    return this.authService.signin(signinDto, response);
   }
 
   @Post('signout')

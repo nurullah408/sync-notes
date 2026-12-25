@@ -1,9 +1,13 @@
+import {
+    resendOtp as resendOtpRequest,
+    verifyEmail,
+} from "@/api/auth.api";
+import { authQueryOptions } from "@/queries/auth.queries";
+import { queryClient } from "@/lib/query-client";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { verifyEmailSchema } from "./-schema/schema";
 import * as z from "zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BASE_URL } from "@/constants";
-import { apiClient, readJson, type ApiErrorBody } from "@/lib/api-client";
+import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -28,7 +32,6 @@ import {
     InputOTPGroup,
     InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { ApiError } from "@/lib/ApiError";
 
 const verifyEmailSearchSchema = z.object({
     email: z.email(),
@@ -44,33 +47,13 @@ type ZFormValues = z.infer<typeof verifyEmailSchema>;
 function Index() {
     const router = useRouter();
 
-    const queryClient = useQueryClient();
-
     const { email } = Route.useSearch();
 
     const { mutate: VerifyEmail, isPending: isVerifying } = useMutation({
-        mutationFn: async (values: ZFormValues) => {
-            const result = await apiClient(`${BASE_URL}/auth/verify-email`, {
-                skipRefresh: true,
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(values),
-                method: "POST",
-            });
-
-            if (!result.ok) {
-                const error = await readJson<ApiErrorBody>(result);
-                throw new ApiError(
-                    result.status,
-                    error.message ?? "Verification failed.",
-                );
-            }
-            return readJson<unknown>(result);
-        },
+        mutationFn: verifyEmail,
         onSuccess: async () => {
             await router.invalidate();
-            await queryClient.invalidateQueries({ queryKey: ["auth"] });
+            await queryClient.invalidateQueries({ queryKey: authQueryOptions.queryKey });
             await router.navigate({
                 to: "/notes",
                 viewTransition: {
@@ -85,17 +68,7 @@ function Index() {
     });
 
     const { mutate: resendOtp, isPending: isResending } = useMutation({
-        mutationFn: async (values: ZFormValues["email"]) => {
-            const result = await apiClient(`${BASE_URL}/auth/resend-otp`, {
-                skipRefresh: true,
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ email: values }),
-                method: "POST",
-            });
-            return readJson<unknown>(result);
-        },
+        mutationFn: resendOtpRequest,
         onSuccess: () => {
             toast.success("OTP resent successfully.");
         },

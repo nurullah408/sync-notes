@@ -12,7 +12,7 @@ import type { SearchNoteResult } from "@/types/NoteSearchResult";
 import { useNavigate } from "@tanstack/react-router";
 import { SanitizedHTMLMarkup } from "../SanitizedHtmlMarkup";
 import { useDebouncedCallback } from "@/hooks/useDebounce";
-import { searchNotes } from "@/api/notes.api";
+import { noteSearchQueryOptions } from "@/queries/notes.queries";
 
 interface GlobalSearchModalProps {
   onClose: () => void;
@@ -30,14 +30,9 @@ export function GlobalSearchModal({ onClose }: GlobalSearchModalProps) {
     debouncedSetSearch(event.currentTarget.value);
   }
 
-  const { data: results, isLoading } = useQuery({
-    enabled: search.length > 0,
-    queryFn: async () => {
-      const notes = await searchNotes(search);
-      return notes;
-    },
-    queryKey: ["notes", "search", search],
-  });
+  const { data: results, isLoading } = useQuery(
+    noteSearchQueryOptions(search),
+  );
 
   return (
     <Dialog

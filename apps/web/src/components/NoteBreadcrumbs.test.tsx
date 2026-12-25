@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -31,14 +32,18 @@ vi.mock("@/api/sidebar.api", () => ({
     getSidebar: () => new Promise(() => {}),
 }));
 
-vi.mock("@tanstack/react-query", () => ({
-    useQuery: () => ({ data: undefined, isLoading: true }),
-}));
+function renderBreadcrumbs() {
+    render(
+        <QueryClientProvider client={new QueryClient()}>
+            <NoteBreadcrumbs />
+        </QueryClientProvider>,
+    );
+}
 
 describe("NoteBreadcrumbs on settings pages", () => {
     it("should_show_settings_link_pointing_to_general_on_the_account_route", () => {
         currentPath = "/settings/account";
-        render(<NoteBreadcrumbs />);
+        renderBreadcrumbs();
 
         expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute(
             "href",
@@ -54,7 +59,7 @@ describe("NoteBreadcrumbs on settings pages", () => {
         "/settings/integrations",
     ] as const)("should_mark_the_current_page_on_%s", (path) => {
         currentPath = path;
-        render(<NoteBreadcrumbs />);
+        renderBreadcrumbs();
 
         expect(screen.getByText(PAGES[path].label)).toHaveAttribute(
             "aria-current",
@@ -64,7 +69,7 @@ describe("NoteBreadcrumbs on settings pages", () => {
 
     it("should_link_home_to_notes", () => {
         currentPath = "/settings/account";
-        render(<NoteBreadcrumbs />);
+        renderBreadcrumbs();
 
         expect(
             screen.getByRole("link", { name: "Notes" }),

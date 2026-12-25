@@ -1,19 +1,16 @@
 # apps/web — agent guide
 
-Vite + React 19 SPA, no SSR. `src/main.tsx` → `src/App.tsx`.
+Vite + React 19 SPA, no SSR.
 
 ## Layout
 
-| Path | Responsibility |
-| --- | --- |
-| `src/routes/**` | TanStack Router, file-based. `src/routeTree.gen.ts` is generated. |
-| `src/components/ui/**` | shadcn/Radix primitives, generated — pass `className`, don't restyle in place |
-| `src/components/**` | app components (`LexicalEditor.tsx`, `modals/`, `sidebar`) |
-| `src/lib/lexical/**` | editor: `utils.ts` (node helpers), `plugins/**`, `classes/**` |
-| `src/api/*.api.ts` | thin API functions; `src/lib/api-client.ts` wraps them |
-| `src/lib/query-keys.ts` | TanStack Query keys — always come through here |
-| `src/store/store.tsx` | zustand, UI state only (which modal is open) |
-| `src/styles/tokens.css` | design tokens; `src/index.css` is the Tailwind entry |
+- `src/routes/**`: file-based routes
+- `src/components/**`: app components. `ui/` is shadcn-generated: pass `className`, don't edit,
+  keep `data-slot`
+- `src/lib/lexical/**`: editor
+- `src/api/`, `src/queries/`, `src/hooks/`: see Data layer
+- `src/store/store.tsx`: zustand, UI state only
+- `src/styles/tokens.css`: design tokens. `src/index.css`: Tailwind entry
 
 ## Editor (Lexical) — read this before touching anything under `src/lib/lexical`
 
@@ -25,6 +22,12 @@ Registered nodes: `HeadingNode`, `QuoteNode`, `ListNode`, `ListItemNode`, `CodeN
 list in `LexicalEditor.tsx` + theme key + markdown transformer if it should round-trip.
 
 Plugins live in `src/lib/lexical/plugins/` and are mounted in `LexicalEditor.tsx`.
+
+- `EDITOR_THEME`'s type accepts any key, so typos aren't caught: check `lexical/LexicalEditor.d.ts`.
+- Unused-looking theme keys (`internalLink`, `autocomplete`, `image`, `link`, `mark`, `hr`) are for
+  planned nodes (`docs/TODO-note-links-backlinks-subpages.md`). Keep them.
+- Don't portal into `anchorElement` unless the plugin API forces it
+  (`DraggableBlockPlugin_EXPERIMENTAL` does).
 
 ### Overlay rules (each one of these was a real bug)
 
@@ -56,99 +59,38 @@ the row/column strips and must obey the overlay rules above.
 
 ## Styling
 
-Tailwind v4 with tokens from `src/styles/tokens.css` (4 layers: primitives → light →
-dark → `@theme inline` mapping).
+- **Every design value comes from a token** (color, motion, radius, z-index, size); if one
+  can't, say why in a comment. Copy the closest existing component, not a shadcn default.
+- Colors: semantic names only (`bg-background`, `text-muted-foreground`, `bg-brand-soft`).
+- Hover and open triggers: accent tokens with motion tokens; see `INTERACTIVE_SURFACE` in
+  `src/lib/note-property-ui.ts` (it also overrides the ghost Button's two hover colors).
+- `z-(--z-dropdown)` style z-index, `rounded-sm|md|lg|xl` radius (no `radius-*`).
+- `no-scrollbar` hides a scrollbar; scrollbars are otherwise styled globally.
+- Editor text is `text-editor`. Merge classes with `cn()`. Icons from `lucide-react`.
+- After changing a class, confirm the rule exists in `dist/assets/*.css`.
 
-- **Every design value comes from a token** (color, motion, radius, z-index, size) unless
-  there is a stated reason not to — write the reason in a comment. Before styling something
-  new, copy the classes of the closest existing component instead of a shadcn default.
-- Colors: semantic names only — `bg-background`, `text-muted-foreground`, `border-border`,
-  `bg-brand-soft`, `text-chart-*`. Never hardcode a hue.
-- Interactive surfaces (hover, an open menu's trigger) use the accent tokens:
-  `hover:bg-accent hover:text-accent-foreground`, plus `aria-expanded:` for triggers, timed
-  with `duration-(--duration-fast) ease-(--ease-standard)` (the motion tokens drop to 0ms
-  under reduced motion). The ghost `Button` variant hovers `bg-muted` **and**
-  `dark:hover:bg-muted/50`; override both through `className` — see `INTERACTIVE_SURFACE`
-  in `src/lib/note-property-ui.ts`.
-- z-index: `z-(--z-dropdown)`, `z-(--z-modal)`, … Never `z-[1000]`.
-- Radius: `rounded-sm|md|lg|xl` (mapped to `--radius`). There is no `radius-*` utility.
-- Hide a scrollbar with `no-scrollbar` (shadcn preset utility). `scrollbar-width-none` is
-  not a Tailwind class.
-- Scrollbars are styled globally (`@layer base` in `src/index.css`), neutral gray:
-  `--scrollbar-thumb`/`-thumb-hover`/`-track`/`-size` in `tokens.css`. Chromium/Safari use
-  `::-webkit-scrollbar` (6px, the only way below `thin`), Firefox the standard `thin`.
-  New scroll containers need nothing; `no-scrollbar` hides one.
-- Editor body text: `text-editor` (`--text-editor`, 17px / 1.75).
-- Merge classes with `cn()` from `@/lib/utils` (clsx + tailwind-merge).
-- Icons: `lucide-react`, matching the generated UI.
-- Tailwind **drops unknown utilities without error**, including a token that doesn't exist
-  (`text-chart-9`) and a token used before it is defined. After changing a class, rebuild
-  and confirm the rule exists in `dist/assets/*.css`.
+## Data layer (lint enforces this)
 
-Adding a token → `.agents/skills/design-tokens/SKILL.md`.
-
-## Data layer
-
-TanStack Query + `src/api/*.api.ts` + `QUERY_KEYS` in `src/lib/query-keys.ts`. Mutations
-live in `src/routes/**/-hooks` (`useNoteMutations`, `useSidebarMutations`). Autosave is
-debounced with `useDebouncedCallback`; don't add un-debounced writes per keystroke.
-
-## Verify
-
-```sh
-pnpm --filter @sync-notes/web typecheck   # tsc -b --noEmit, must be clean
-pnpm --filter @sync-notes/web build       # also validates Tailwind class output
-pnpm --filter @sync-notes/web lint        # must be clean; no warnings either
-```
+- Requests: one `src/api/<entity>.api.ts` per backend controller folder, with URLs starting
+  `${BASE_URL}/<entity>`. Only `src/api` uses `apiClient`; only `api-client.ts` calls `fetch`.
+- Queries: `<name>QueryOptions` in `src/queries/*.queries.ts`, used as
+  `useQuery(sidebarQueryOptions)` or `useQuery(noteQueryOptions(id))`.
+- Cache: `queryClient` from `@/lib/query-client`, keys from `<name>QueryOptions.queryKey`.
+- Mutations: shared ones are hooks in `src/hooks`; one-off ones use `useMutation` in the
+  component with a `src/api` function.
 
 ## Testing
 
-`pnpm --filter @sync-notes/web test` (Vitest, jsdom). Tests sit next to the code as
-`*.test.ts(x)`; inside `routes/**` keep them in `-`-prefixed folders so the router ignores them.
+Tests sit next to the code; inside `routes/**` use `-`-prefixed folders so the router skips them.
 
-- Test what the user does, at the highest level that is still fast. Note properties are
-  tested through `NoteProperties` mounted on the real `queryClient` with a `save` spy
-  (`-components/NoteProperties.test.tsx`): that covers the hook, editors and cache together.
-  Query by role and accessible name, never by class or test id.
+- Test what the user does, at the highest level that is still fast (see
+  `NoteProperties.test.tsx`). Query by role and accessible name.
 - Autosave tests need fake timers **with** `shouldAdvanceTime: true` and
-  `userEvent.setup({ advanceTimers })`. Without `shouldAdvanceTime`, user-event's own
-  `setTimeout` never fires and every test hangs; `delay: null` does not fix it.
-- `vitest.config.ts` runs the React Compiler (like production) but not the TanStack Router
-  plugin, which would regenerate `routeTree.gen.ts`.
-- `src/test/setup.ts` stubs the layout APIs jsdom lacks for Radix menus/popovers.
+  `userEvent.setup({ advanceTimers })`, or every test hangs.
 
-## Rules the toolchain enforces
+## Lint and types
 
-`tsconfig.app.json` runs `strict` plus `noUncheckedIndexedAccess`,
-`exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `noImplicitOverride`,
-`noImplicitReturns`, `noUnusedLocals/Parameters`, `noFallthroughCasesInSwitch`,
-`allowUnreachableCode: false`, `allowUnusedLabels: false`.
+Both are strict, and `eslint-disable` comments have no effect.
 
-`eslint.config.js` runs `recommendedTypeChecked` (type-aware) plus the react-hooks and
-react-refresh presets. Consequences you will hit:
-
-- `no-floating-promises` — `navigate()`, `mutateAsync()` and friends return promises.
-  `await` them inside async functions, or prefix with `void` in a sync handler.
-- `no-misused-promises` — only *attributes* are relaxed (React ignores the returned
-  promise). Async functions passed as arguments or returned values are still errors.
-- `only-throw-error` — the allowlist permits TanStack Router's thrown `Redirect`; nothing
-  else may be thrown as control flow.
-- `no-unsafe-*` are enforced. Untyped data has exactly one entry point:
-  `readJson<T>(response)` in `src/lib/api-client.ts`. Every API module declares its shape
-  there (`readJson<ApiResponse<Note>>(response)`); don't read `response.json()` directly, and
-  don't widen the generic to `unknown` to dodge a mismatch — that means the declared type is
-  wrong.
-
-If a rule is wrong for this codebase, change it in `eslint.config.js` **with a comment
-saying why**. A per-line `// eslint-disable` will be rejected in review.
-
-## Gotchas
-
-- `tsconfig.app.json` uses `lib: ["ES2023", "DOM", "DOM.Iterable"]`. `DOM.Iterable` is
-  required to iterate `querySelectorAll` results — don't remove it.
-- `EDITOR_THEME` is `satisfies EditorThemeClasses`, but that interface ends with
-  `[key: string]: any`, so **typos in theme keys are not caught**. Cross-check against
-  `lexical/LexicalEditor.d.ts`.
-- Prefer pointer-anchored DOM position over portalling into `anchorElement` unless the
-  Lexical plugin API forces it (`DraggableBlockPlugin_EXPERIMENTAL` requires it).
-- `src/routeTree.gen.ts` and `src/components/ui/**` are generated. Regenerate, don't hand-edit.
+- `readJson<T>()` in `api-client.ts` is the only entry for untyped data: declare the real shape.
+- `DOM.Iterable` in `tsconfig.app.json` is needed to iterate `querySelectorAll`.

@@ -6,8 +6,7 @@ import { useParams } from "@tanstack/react-router";
 import { $getRoot, type EditorState } from "lexical";
 import { type ChangeEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { QUERY_KEYS } from "@/lib/query-keys";
-import { getNote } from "@/api/notes.api";
+import { noteQueryOptions } from "@/queries/notes.queries";
 import { NoteBodySkeleton, NoteTitleSkeleton } from "./NoteLoader";
 import { NoteProperties } from "./NoteProperties";
 import { useNoteMutations } from "@/hooks/useNoteMutations";
@@ -16,11 +15,7 @@ import NoteHeader from "@/components/NoteHeader";
 export function Note() {
     const params = useParams({ from: "/_auth/notes/$noteId" });
 
-    const { data, isLoading } = useQuery({
-        queryKey: QUERY_KEYS.notesDetail(params.noteId),
-        queryFn: () => getNote({ noteId: params.noteId }),
-        staleTime: 5 * 60 * 1000,
-    });
+    const { data, isLoading } = useQuery(noteQueryOptions(params.noteId));
 
     const { updateNoteMutation } = useNoteMutations({ noteId: params.noteId });
 

@@ -33,12 +33,12 @@ test('a loading note shows the real header and a skeleton exactly where the note
   await expect(skeleton).toBeVisible();
   const loading = {
     // The header is the real one, usable before the note arrives.
-    search: await page.getByRole('button', { name: 'cmd+k' }).isVisible(),
+    themeMenu: await page.getByRole('button', { name: 'Change theme' }).isVisible(),
     body: await box(page, '[role="status"][aria-label="Loading note"]'),
   };
   release();
   await expect(titleInput(page)).toBeVisible();
-  const loaded = { search: true, body: await box(page, 'section[aria-label="Properties"]') };
+  const loaded = { themeMenu: true, body: await box(page, 'section[aria-label="Properties"]') };
 
   // Assert: same column (left, width) and no vertical jump (top) when the note replaces it.
   expect(loading).toEqual(loaded);

@@ -16,12 +16,10 @@ import { Input } from "@/components/ui/input";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Controller, useForm } from "react-hook-form";
 import IconV1 from "@/assets/variant-1.svg?react";
+import { requestPasswordReset } from "@/api/users.api";
 import { useMutation } from "@tanstack/react-query";
 import { forgotPasswordSchema } from "./-schema/schema";
 import { z } from "zod";
-import { apiClient, readJson, type ApiErrorBody } from "@/lib/api-client";
-import { BASE_URL } from "@/constants";
-import { ApiError } from "@/lib/ApiError";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -35,28 +33,7 @@ function ForgotPassword() {
     const [submitted, setSubmitted] = useState(false);
 
     const { mutate, isPending } = useMutation({
-        mutationFn: async (data: ZFormValues) => {
-            const result = await apiClient(
-                `${BASE_URL}/users/forgot-password`,
-                {
-                    headers: {
-                        "content-type": "application/json",
-                    },
-                    method: "POST",
-                    body: JSON.stringify(data),
-                },
-            );
-
-            if (!result.ok) {
-                const errorBody = await readJson<ApiErrorBody>(result);
-                throw new ApiError(
-                    result.status,
-                    errorBody.message ?? "Something went wrong.",
-                );
-            }
-
-            return readJson<unknown>(result);
-        },
+        mutationFn: ({ email }: ZFormValues) => requestPasswordReset(email),
         onSuccess: () => {
             setSubmitted(true);
         },

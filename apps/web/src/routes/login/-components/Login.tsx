@@ -1,8 +1,10 @@
 import type z from "zod";
 import { loginSchema } from "../-schema/schema";
 import { Link, useRouter } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BASE_URL } from "@/constants";
+import { useMutation } from "@tanstack/react-query";
+import { signin } from "@/api/auth.api";
+import { authQueryOptions } from "@/queries/auth.queries";
+import { queryClient } from "@/lib/query-client";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -23,38 +25,16 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import IconV1 from "@/assets/variant-1.svg?react";
 import { ApiError } from "@/lib/ApiError";
-import { readJson, type ApiErrorBody } from "@/lib/api-client";
 
 type ZFormValues = z.infer<typeof loginSchema>;
 
 export function Login() {
     const router = useRouter();
 
-    const queryClient = useQueryClient();
-
     const { mutate, isPending } = useMutation({
-        mutationFn: async (loginValues: ZFormValues) => {
-            const result = await fetch(`${BASE_URL}/auth/signin`, {
-                headers: {
-                    "content-type": "application/json",
-                },
-                method: "POST",
-                body: JSON.stringify(loginValues),
-                credentials: "include",
-            });
-
-            if (!result.ok) {
-                const errorBody = await readJson<ApiErrorBody>(result);
-                throw new ApiError(
-                    result.status,
-                    errorBody.message ?? "Something went wrong.",
-                );
-            }
-
-            return readJson<unknown>(result);
-        },
+        mutationFn: signin,
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ["auth"] });
+            await queryClient.invalidateQueries({ queryKey: authQueryOptions.queryKey });
             await router.navigate({
                 to: "/notes",
                 viewTransition: {

@@ -12,7 +12,11 @@ vi.mock("@/api/users.api", () => ({
 
 beforeEach(() => {
     vi.mocked(requestPasswordReset).mockReset();
-    vi.mocked(requestPasswordReset).mockResolvedValue({ message: "sent" });
+    vi.mocked(requestPasswordReset).mockResolvedValue({
+        statusCode: 200,
+        message: "sent",
+        data: { message: "sent" },
+    });
 });
 
 function renderRow() {
@@ -27,7 +31,7 @@ function renderRow() {
 }
 
 const sendButton = () =>
-    screen.getByRole("button", { name: "Send reset link" });
+    screen.getByRole("button", { name: "Reset Password" });
 
 describe("PasswordRow", () => {
     it("should_request_a_reset_for_the_signed_in_email", async () => {

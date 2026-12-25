@@ -11,9 +11,8 @@ import {
 import { Input } from "../ui/input";
 import { Folder as FolderIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { QUERY_KEYS } from "@/lib/query-keys";
-import { getSidebar } from "@/api/sidebar.api";
-import { useNoteMutations } from "@/routes/_auth/notes/-hooks/useNoteMutation";
+import { sidebarQueryOptions } from "@/queries/sidebar.queries";
+import { useNoteMutations } from "@/hooks/useNoteMutations";
 
 interface FolderSearchModalProps {
     noteId: string;
@@ -23,11 +22,7 @@ interface FolderSearchModalProps {
 export function FolderSearchModal({ noteId, onClose }: FolderSearchModalProps) {
     const [search, setSearch] = useState("");
 
-    const { data, isLoading } = useQuery({
-        queryKey: QUERY_KEYS.sidebar,
-        queryFn: getSidebar,
-        staleTime: 1000 * 60 * 5,
-    });
+    const { data, isLoading } = useQuery(sidebarQueryOptions);
 
     const { moveNoteMutation } = useNoteMutations({ noteId });
 

@@ -1,7 +1,7 @@
 import { LogOut, Settings } from "lucide-react";
-import { authQueryOptions } from "@/lib/auth-query";
+import { authQueryOptions } from "@/queries/auth.queries";
 import { useQuery } from "@tanstack/react-query";
-import { BASE_URL } from "@/constants";
+import { signout } from "@/api/auth.api";
 import { queryClient } from "@/lib/query-client";
 import { useNavigate } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
@@ -28,10 +28,7 @@ export default function Profile({ className = "" }: IProfileProps) {
 
     const handleLogout = async () => {
         try {
-            await fetch(`${BASE_URL}/auth/signout`, {
-                method: "POST",
-                credentials: "include",
-            });
+            await signout();
         } catch (error) {
             console.error(error);
         }

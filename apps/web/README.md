@@ -35,8 +35,9 @@ src/
 ├─ lib/
 │  ├─ lexical/        editor theme helpers, node utils, plugins
 │  ├─ api-client.ts   fetch wrapper + error normalisation
-│  └─ query-keys.ts   every TanStack Query key
-├─ api/               one module per resource (notes, folder, sidebar, nodeEdge)
+│  └─ constants.ts    shared constants
+├─ api/               every network request, one module per resource
+├─ queries/           TanStack Query queryOptions and keys
 ├─ store/             zustand UI store
 └─ styles/tokens.css  primitives → light → dark → @theme inline
 ```

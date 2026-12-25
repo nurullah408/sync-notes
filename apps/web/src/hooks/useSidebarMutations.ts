@@ -1,9 +1,7 @@
-import { createFolder, updateFolder, deleteFolder } from "@/api/folder.api";
+import { createFolder, updateFolder, deleteFolder } from "@/api/folders.api";
 import { createNote, deleteNote } from "@/api/notes.api";
 import { queryClient } from "@/lib/query-client";
-import { QUERY_KEYS } from "@/lib/query-keys";
-import type { ApiResponse } from "@/types/response/ApiResponse";
-import type { SidebarData } from "@/types/response/Sidebar";
+import { sidebarQueryOptions } from "@/queries/sidebar.queries";
 import { useMutation } from "@tanstack/react-query";
 
 export function useSidebarMutations() {
@@ -11,14 +9,14 @@ export function useSidebarMutations() {
         mutationKey: ["notes"],
         mutationFn: createNote,
         onMutate: async (variables) => {
-            const queryKey = QUERY_KEYS.sidebar;
+            const queryKey = sidebarQueryOptions.queryKey;
 
             await queryClient.cancelQueries({ queryKey });
 
             const previousSidebar =
-                queryClient.getQueryData<ApiResponse<SidebarData>>(queryKey);
+                queryClient.getQueryData(queryKey);
 
-            queryClient.setQueryData<ApiResponse<SidebarData>>(
+            queryClient.setQueryData(
                 queryKey,
                 (old) => {
                     if (!old) return old;
@@ -69,14 +67,14 @@ export function useSidebarMutations() {
         mutationKey: ["notes"],
         mutationFn: deleteNote,
         onMutate: async (noteId) => {
-            const queryKey = QUERY_KEYS.sidebar;
+            const queryKey = sidebarQueryOptions.queryKey;
 
             await queryClient.cancelQueries({ queryKey });
 
             const previousSidebar =
-                queryClient.getQueryData<ApiResponse<SidebarData>>(queryKey);
+                queryClient.getQueryData(queryKey);
 
-            queryClient.setQueryData<ApiResponse<SidebarData>>(
+            queryClient.setQueryData(
                 queryKey,
                 (old) => {
                     if (!old) return old;
@@ -108,14 +106,14 @@ export function useSidebarMutations() {
         mutationKey: ["folders"],
         mutationFn: createFolder,
         onMutate: async (variables) => {
-            const queryKey = QUERY_KEYS.sidebar;
+            const queryKey = sidebarQueryOptions.queryKey;
 
             await queryClient.cancelQueries({ queryKey });
 
             const previousSidebar =
-                queryClient.getQueryData<ApiResponse<SidebarData>>(queryKey);
+                queryClient.getQueryData(queryKey);
 
-            queryClient.setQueryData<ApiResponse<SidebarData>>(
+            queryClient.setQueryData(
                 queryKey,
                 (old) => {
                     if (!old) return old;
@@ -162,14 +160,14 @@ export function useSidebarMutations() {
         mutationKey: ["folders"],
         mutationFn: updateFolder,
         onMutate: async (variables) => {
-            const queryKey = QUERY_KEYS.sidebar;
+            const queryKey = sidebarQueryOptions.queryKey;
 
             await queryClient.cancelQueries({ queryKey });
 
             const previousSidebar =
-                queryClient.getQueryData<ApiResponse<SidebarData>>(queryKey);
+                queryClient.getQueryData(queryKey);
 
-            queryClient.setQueryData<ApiResponse<SidebarData>>(
+            queryClient.setQueryData(
                 queryKey,
                 (old) => {
                     if (!old) return old;
@@ -203,14 +201,14 @@ export function useSidebarMutations() {
         mutationKey: ["folders"],
         mutationFn: deleteFolder,
         onMutate: async (folderId) => {
-            const queryKey = QUERY_KEYS.sidebar;
+            const queryKey = sidebarQueryOptions.queryKey;
 
             await queryClient.cancelQueries({ queryKey });
 
             const previousSidebar =
-                queryClient.getQueryData<ApiResponse<SidebarData>>(queryKey);
+                queryClient.getQueryData(queryKey);
 
-            queryClient.setQueryData<ApiResponse<SidebarData>>(
+            queryClient.setQueryData(
                 queryKey,
                 (old) => {
                     if (!old) return old;

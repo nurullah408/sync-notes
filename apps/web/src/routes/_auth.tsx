@@ -1,6 +1,6 @@
 import { ModalManager } from "@/components/modals/ModalManager";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { authQueryOptions } from "@/lib/auth-query";
+import { authQueryOptions } from "@/queries/auth.queries";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { Fragment } from "react/jsx-runtime";
 import { AppSidebar } from "@/components/sidebar/AppSidebar";
