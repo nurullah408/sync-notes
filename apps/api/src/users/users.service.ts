@@ -6,6 +6,7 @@ import {
   ForbiddenException,
   HttpException,
   HttpStatus,
+  Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
@@ -13,19 +14,13 @@ import { BCRYPT_SALT_ROUNDS } from '@/constants';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 
+@Injectable()
 export class UsersService {
   constructor(
     private readonly prisma: Prisma,
     private readonly mailService: MailService,
     private readonly configService: ConfigService,
   ) {}
-
-  async findAll() {
-    const users = await this.prisma.user.findMany({
-      take: 10,
-    });
-    return users;
-  }
 
   async create(createUserDto: CreateUserDto) {
     const found = await this.prisma.user.findUnique({
@@ -85,18 +80,11 @@ export class UsersService {
   }
 
   async update(userId: number, updateUserDto: UpdateUserDto) {
-    const user = await this.prisma.user.update({
-      data: {
-        ...updateUserDto,
-      },
-      where: {
-        id: userId,
-      },
+    return this.prisma.user.update({
+      data: updateUserDto,
+      where: { id: userId },
+      select: { id: true, email: true, name: true },
     });
-    if (!user) {
-      throw new HttpException('Not Found', HttpStatus.NOT_FOUND);
-    }
-    return user;
   }
 
   async forgotPassword(email: string) {
@@ -106,10 +94,12 @@ export class UsersService {
       },
     });
 
+    const reply = {
+      message: 'If email exist, a reset link has been sent to your email',
+    };
+
     if (!user) {
-      return {
-        message: 'If email exist, a reset link has been sent to your email',
-      };
+      return reply;
     }
 
     const passwordResetToken = this.generateResetToken();
@@ -133,7 +123,7 @@ export class UsersService {
       `${frontendUrl}/reset-password?token=${passwordResetToken}`,
     );
 
-    return { message: 'Password reset email sent' };
+    return reply;
   }
 
   async resetPassword(token: string, newPassword: string) {
@@ -174,21 +164,8 @@ export class UsersService {
   }
 
   async remove(userId: number) {
-    const found = await this.prisma.user.findFirst({
-      where: {
-        id: userId,
-      },
-    });
-    if (!found) {
-      throw new NotFoundException("This user doesn't exist.");
-    }
-    const result = await this.prisma.user.delete({
-      where: {
-        id: userId,
-      },
-    });
-    // No user → Prisma throws P2025 → 404 via PrismaExceptionFilter.
-    return result;
+    await this.prisma.user.delete({ where: { id: userId } });
+    return { message: 'Account deleted' };
   }
 
   private generateOtp(): string {

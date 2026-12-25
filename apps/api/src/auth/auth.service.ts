@@ -1,3 +1,4 @@
+import { SigninDto } from './dto/signin.dto';
 import {
   BadRequestException,
   ForbiddenException,
@@ -133,10 +134,10 @@ export class AuthService {
     };
   }
 
-  async signin(createUserDto: Omit<CreateUserDto, 'name'>, response: Response) {
+  async signin(signinDto: SigninDto, response: Response) {
     const user = await this.prisma.user.findUnique({
       where: {
-        email: createUserDto.email,
+        email: signinDto.email,
       },
     });
 
@@ -145,7 +146,7 @@ export class AuthService {
     }
 
     const passwordHashMatches = await bcrypt.compare(
-      createUserDto.password,
+      signinDto.password,
       user.password_hash,
     );
 

@@ -24,7 +24,7 @@ test('the Account page offers a password reset link for the signed-in user', asy
   await page.goto('/settings/account');
 
   // Act
-  await page.getByRole('button', { name: 'Send reset link' }).click();
+  await page.getByRole('button', { name: 'Reset Password' }).click();
 
   // Assert: the confirmation names the account's email.
   await expect(page.getByRole('status')).toContainText('e2e@sync-notes.test');
@@ -51,7 +51,7 @@ test('a collapsed sidebar can be reopened from the settings header', async ({ pa
   // Act: collapse it from the sidebar, then reopen it from the page header.
   await toggles.first().click();
   await expect(sidebar).toHaveAttribute('data-state', 'collapsed');
-  await toggles.last().click();
+  await page.locator('[data-slot="sidebar-inset"]').getByRole('button', { name: 'Toggle Sidebar' }).click();
 
   // Assert
   await expect(sidebar).toHaveAttribute('data-state', 'expanded');

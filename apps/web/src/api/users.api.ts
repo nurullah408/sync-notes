@@ -1,32 +1,57 @@
 import { BASE_URL } from "@/constants";
-import { apiClient, readJson, type ApiErrorBody } from "@/lib/api-client";
-import { ApiError } from "@/lib/ApiError";
+import { apiClient, readJson, toApiError } from "@/lib/api-client";
+import type { ApiResponse } from "@/types/response/ApiResponse";
+import type { IUser } from "@/types/User";
 
-export type MessageResponse = { message: string };
+type MessageResponse = ApiResponse<{ message: string }>;
 
-async function postJson(path: string, body: unknown): Promise<MessageResponse> {
-  // skipRefresh: these are public endpoints; a 401 here is not an expired session.
-  const response = await apiClient(`${BASE_URL}${path}`, {
-    method: "POST",
-    body: JSON.stringify(body),
-    skipRefresh: true,
-  });
-  if (!response.ok) {
-    const error = await readJson<ApiErrorBody>(response);
-    throw new ApiError(
-      response.status,
-      error.message ?? "Something went wrong.",
-    );
-  }
-  return readJson<MessageResponse>(response);
+export async function getCurrentUser(): Promise<ApiResponse<IUser> | null> {
+    const response = await apiClient(`${BASE_URL}/users/me`);
+    if (response.status === 401) {
+        return null;
+    }
+    if (!response.ok) {
+        throw new Error("Failed to fetch auth status");
+    }
+    return readJson<ApiResponse<IUser>>(response);
 }
 
-/** Emails a password-reset link to `email`. The API allows one request per minute. */
-export function requestPasswordReset(email: string) {
-  return postJson("/users/forgot-password", { email });
+export async function signup(values: {
+    name: string;
+    email: string;
+    password: string;
+}) {
+    const response = await apiClient(`${BASE_URL}/users/signup`, {
+        method: "POST",
+        body: JSON.stringify(values),
+        skipRefresh: true,
+    });
+    if (!response.ok) {
+        throw await toApiError(response);
+    }
+    return readJson<MessageResponse>(response);
 }
 
-/** Sets a new password using the token from the reset email. */
-export function resetPassword(token: string, password: string) {
-  return postJson("/users/reset-password", { token, password });
+export async function requestPasswordReset(email: string) {
+    const response = await apiClient(`${BASE_URL}/users/forgot-password`, {
+        method: "POST",
+        body: JSON.stringify({ email }),
+        skipRefresh: true,
+    });
+    if (!response.ok) {
+        throw await toApiError(response);
+    }
+    return readJson<MessageResponse>(response);
+}
+
+export async function resetPassword(token: string, password: string) {
+    const response = await apiClient(`${BASE_URL}/users/reset-password`, {
+        method: "POST",
+        body: JSON.stringify({ token, password }),
+        skipRefresh: true,
+    });
+    if (!response.ok) {
+        throw await toApiError(response);
+    }
+    return readJson<MessageResponse>(response);
 }

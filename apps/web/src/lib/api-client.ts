@@ -1,4 +1,5 @@
 import { BASE_URL } from "@/constants";
+import { ApiError } from "./ApiError";
 
 export type ApiClientOptions = RequestInit & { skipRefresh?: boolean };
 
@@ -52,4 +53,9 @@ export type ApiErrorBody = { message?: string };
 export async function readJson<T>(response: Response): Promise<T> {
   const payload: unknown = await response.json();
   return payload as T;
+}
+
+export async function toApiError(response: Response) {
+  const body = await readJson<ApiErrorBody>(response);
+  return new ApiError(response.status, body.message ?? "Something went wrong.");
 }

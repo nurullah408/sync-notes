@@ -1,8 +1,7 @@
 import { useDebouncedCallback } from "@/hooks/useDebounce";
 import { queryClient } from "@/lib/query-client";
-import { QUERY_KEYS } from "@/lib/query-keys";
+import { noteQueryOptions } from "@/queries/notes.queries";
 import type { Note } from "@/types/entities/Note";
-import type { ApiResponse } from "@/types/response/ApiResponse";
 import type { NoteProperty } from "@sync-notes/shared";
 
 /** `updateNoteMutation.mutate` from the page, so its saving indicator covers properties. */
@@ -23,15 +22,15 @@ const SAVE_DELAY_MS = 500;
 
 function readProperties(noteId: string): NoteProperty[] {
     return (
-        queryClient.getQueryData<ApiResponse<Note>>(
-            QUERY_KEYS.notesDetail(noteId),
+        queryClient.getQueryData(
+            noteQueryOptions(noteId).queryKey,
         )?.data.properties ?? []
     );
 }
 
 function writeProperties(noteId: string, properties: NoteProperty[]) {
-    queryClient.setQueryData<ApiResponse<Note>>(
-        QUERY_KEYS.notesDetail(noteId),
+    queryClient.setQueryData(
+        noteQueryOptions(noteId).queryKey,
         (old) =>
             old ? { ...old, data: { ...old.data, properties } } : old,
     );

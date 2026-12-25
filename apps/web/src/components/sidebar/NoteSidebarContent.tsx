@@ -1,7 +1,6 @@
-import { getSidebar } from "@/api/sidebar.api";
 import { Button } from "@/components/ui/button";
 import { SidebarContent, SidebarMenuItem } from "@/components/ui/sidebar";
-import { QUERY_KEYS } from "@/lib/query-keys";
+import { sidebarQueryOptions } from "@/queries/sidebar.queries";
 import { useQuery } from "@tanstack/react-query";
 import { FolderPlus, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -24,11 +23,7 @@ export function NotesSidebarContent() {
         openModal("GLOBAL_SEARCH", null);
     };
 
-    const { data, isLoading } = useQuery({
-        queryKey: QUERY_KEYS.sidebar,
-        queryFn: getSidebar,
-        staleTime: 1000 * 60 * 5,
-    });
+    const { data, isLoading } = useQuery(sidebarQueryOptions);
 
     const {
         createNoteMutation,

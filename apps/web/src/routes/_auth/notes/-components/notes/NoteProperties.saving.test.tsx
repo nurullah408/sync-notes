@@ -1,7 +1,7 @@
 import { updateNote } from "@/api/notes.api";
 import { createNewNote } from "@/lib/factories/notes.factory";
 import { queryClient } from "@/lib/query-client";
-import { QUERY_KEYS } from "@/lib/query-keys";
+import { noteQueryOptions } from "@/queries/notes.queries";
 import type { Note } from "@/types/entities/Note";
 import type { ApiResponse } from "@/types/response/ApiResponse";
 import type { NoteProperty } from "@sync-notes/shared";
@@ -9,7 +9,7 @@ import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useNoteMutations } from "../../-hooks/useNoteMutation";
+import { useNoteMutations } from "@/hooks/useNoteMutations";
 import { NoteProperties } from "./NoteProperties";
 
 vi.mock("@/api/notes.api", () => ({ updateNote: vi.fn() }));
@@ -21,7 +21,7 @@ const B: NoteProperty = { id: crypto.randomUUID(), name: "B", type: "checkbox", 
 function NotePage({ noteId }: { noteId: string }) {
     const { updateNoteMutation } = useNoteMutations({ noteId });
     const { data } = useQuery<ApiResponse<Note>>({
-        queryKey: QUERY_KEYS.notesDetail(noteId),
+        queryKey: noteQueryOptions(noteId).queryKey,
         queryFn: () => Promise.reject(new Error("tests seed the cache")),
         enabled: false,
     });
@@ -60,7 +60,7 @@ describe("NoteProperties with the real note mutation", () => {
 
     it("keeps a newer edit when an older queued save starts", async () => {
         const note = createNewNote({ properties: [A, B] });
-        queryClient.setQueryData<ApiResponse<Note>>(QUERY_KEYS.notesDetail(note.id), {
+        queryClient.setQueryData(noteQueryOptions(note.id).queryKey, {
             statusCode: 200,
             message: "OK",
             data: note,

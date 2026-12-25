@@ -1,6 +1,6 @@
 import { useParams } from "@tanstack/react-router";
 import { SidebarTrigger, useSidebar } from "./ui/sidebar";
-import { useNoteMutations } from "@/routes/_auth/notes/-hooks/useNoteMutation";
+import { useNoteMutations } from "@/hooks/useNoteMutations";
 import { Button } from "./ui/button";
 import { Check, CircleAlert, LoaderPinwheel } from "lucide-react";
 import Profile from "./ProfileDropdown";

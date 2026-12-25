@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Login } from "./-components/Login";
-import { authQueryOptions } from "@/lib/auth-query";
+import { authQueryOptions } from "@/queries/auth.queries";
 import { Loader } from "lucide-react";
 
 export const Route = createFileRoute("/login/")({

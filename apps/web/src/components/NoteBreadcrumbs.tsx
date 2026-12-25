@@ -1,5 +1,4 @@
-import { getSidebar } from "@/api/sidebar.api";
-import { QUERY_KEYS } from "@/lib/query-keys";
+import { sidebarQueryOptions } from "@/queries/sidebar.queries";
 import { buildBreadCrumb } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -73,11 +72,7 @@ function NotePathBreadcrumbs({ noteId }: { noteId?: string }) {
 
     const hasParams = Object.keys(params).length > 0;
 
-    const { data, isLoading } = useQuery({
-        queryKey: QUERY_KEYS.sidebar,
-        queryFn: getSidebar,
-        staleTime: 1000 * 60 * 5,
-    });
+    const { data, isLoading } = useQuery(sidebarQueryOptions);
 
     const breadcrumbs = useMemo(() => {
         if (isLoading || !data) return [];

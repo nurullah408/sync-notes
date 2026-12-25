@@ -10,7 +10,7 @@ import type z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
-import { authQueryOptions } from "@/lib/auth-query";
+import { authQueryOptions } from "@/queries/auth.queries";
 
 type ZFormValues = z.infer<typeof accountSchema>;
 

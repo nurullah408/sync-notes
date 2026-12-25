@@ -11,7 +11,7 @@ vi.mock("./ui/sidebar", () => ({
     SidebarTrigger: () => null,
     useSidebar: () => ({ open: true, isMobile: false }),
 }));
-vi.mock("@/routes/_auth/notes/-hooks/useNoteMutation", () => ({
+vi.mock("@/hooks/useNoteMutations", () => ({
     useNoteMutations: () => ({
         updateNoteMutation: { isPending: false, isError: false },
     }),

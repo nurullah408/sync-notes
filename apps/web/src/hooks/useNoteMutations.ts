@@ -1,10 +1,8 @@
 import { updateNote } from "@/api/notes.api";
 import { queryClient } from "@/lib/query-client";
-import { QUERY_KEYS } from "@/lib/query-keys";
+import { noteQueryOptions } from "@/queries/notes.queries";
+import { sidebarQueryOptions } from "@/queries/sidebar.queries";
 import { showRetryCountdownToast } from "@/lib/utils";
-import type { Note } from "@/types/entities/Note";
-import type { ApiResponse } from "@/types/response/ApiResponse";
-import type { SidebarData } from "@/types/response/Sidebar";
 import { useMutation } from "@tanstack/react-query";
 
 type UseNoteMutationsParams = {
@@ -22,8 +20,8 @@ export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
         retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
         onMutate: async (variables) => {
             if (!noteId) return;
-            const noteQueryKey = QUERY_KEYS.notesDetail(noteId);
-            const sidebarQueryKey = QUERY_KEYS.sidebar;
+            const noteQueryKey = noteQueryOptions(noteId).queryKey;
+            const sidebarQueryKey = sidebarQueryOptions.queryKey;
             // prevent an in-flight request
             await Promise.all([
                 queryClient.cancelQueries({ queryKey: noteQueryKey }),
@@ -31,14 +29,14 @@ export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
             ]);
 
             const previousNote =
-                queryClient.getQueryData<ApiResponse<Note>>(noteQueryKey);
+                queryClient.getQueryData(noteQueryKey);
 
             const previousSidebar =
-                queryClient.getQueryData<ApiResponse<SidebarData>>(
+                queryClient.getQueryData(
                     sidebarQueryKey,
                 );
             // Note Detail Update
-            queryClient.setQueryData<ApiResponse<Note>>(noteQueryKey, (old) => {
+            queryClient.setQueryData(noteQueryKey, (old) => {
                 if (!old) return old;
                 const { id: _id, ...patch } = variables;
 
@@ -53,7 +51,7 @@ export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
 
             //Sidebar Update
             if (variables.title !== undefined) {
-                queryClient.setQueryData<ApiResponse<SidebarData>>(
+                queryClient.setQueryData(
                     sidebarQueryKey,
                     (old) => {
                         if (!old) return old;
@@ -100,8 +98,8 @@ export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
         onSuccess: (response, variables) => {
             // Reconcile the cache with the server's authoritative response.
             // The cache holds the ApiResponse wrapper; the note is `data`.
-            queryClient.setQueryData<ApiResponse<Note>>(
-                QUERY_KEYS.notesDetail(variables.id),
+            queryClient.setQueryData(
+                noteQueryOptions(variables.id).queryKey,
                 (old) =>
                     old
                         ? {
@@ -123,14 +121,14 @@ export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
             id: `note-${noteId}`,
         },
         onMutate: async (variables) => {
-            const sidebarQueryKey = QUERY_KEYS.sidebar;
+            const sidebarQueryKey = sidebarQueryOptions.queryKey;
             // prevent an in-flight request
             await Promise.all([
                 queryClient.cancelQueries({ queryKey: sidebarQueryKey }),
             ]);
 
             const previousSidebar =
-                queryClient.getQueryData<ApiResponse<SidebarData>>(
+                queryClient.getQueryData(
                     sidebarQueryKey,
                 );
 
@@ -138,7 +136,7 @@ export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
             // A local keeps the narrowing inside the updater callback.
             const { folderId } = variables;
             if (folderId !== undefined) {
-                queryClient.setQueryData<ApiResponse<SidebarData>>(
+                queryClient.setQueryData(
                     sidebarQueryKey,
                     (old) => {
                         if (!old) return old;
@@ -177,8 +175,8 @@ export function useNoteMutations({ noteId }: UseNoteMutationsParams) {
         },
         onSuccess: (response, variables) => {
             // Reconcile the cache with the server's authoritative response.
-            queryClient.setQueryData<ApiResponse<Note>>(
-                QUERY_KEYS.notesDetail(variables.id),
+            queryClient.setQueryData(
+                noteQueryOptions(variables.id).queryKey,
                 (old) =>
                     old
                         ? {

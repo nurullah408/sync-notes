@@ -1,6 +1,6 @@
 import { createNewNote } from "@/lib/factories/notes.factory";
 import { queryClient } from "@/lib/query-client";
-import { QUERY_KEYS } from "@/lib/query-keys";
+import { noteQueryOptions } from "@/queries/notes.queries";
 import type { Note } from "@/types/entities/Note";
 import type { ApiResponse } from "@/types/response/ApiResponse";
 import {
@@ -26,7 +26,7 @@ const SELECT: NoteProperty = { id: crypto.randomUUID(), name: "Status", type: "s
 /** Puts a note in the detail cache, as the note page's query would. */
 function seedNote(properties: NoteProperty[]): Note {
     const note = createNewNote({ properties });
-    queryClient.setQueryData<ApiResponse<Note>>(QUERY_KEYS.notesDetail(note.id), {
+    queryClient.setQueryData(noteQueryOptions(note.id).queryKey, {
         statusCode: 200,
         message: "OK",
         data: note,
@@ -35,14 +35,14 @@ function seedNote(properties: NoteProperty[]): Note {
 }
 
 function cachedProperties(noteId: string): NoteProperty[] | undefined {
-    return queryClient.getQueryData<ApiResponse<Note>>(QUERY_KEYS.notesDetail(noteId))?.data
+    return queryClient.getQueryData(noteQueryOptions(noteId).queryKey)?.data
         .properties;
 }
 
 /** Re-renders from the cache like noteId.tsx does, and remounts per note. */
 function NotePage({ noteId, save }: { noteId: string; save: SaveNote }) {
     const { data } = useQuery<ApiResponse<Note>>({
-        queryKey: QUERY_KEYS.notesDetail(noteId),
+        queryKey: noteQueryOptions(noteId).queryKey,
         queryFn: () => Promise.reject(new Error("tests seed the cache")),
         enabled: false,
     });

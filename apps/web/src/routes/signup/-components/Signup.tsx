@@ -1,9 +1,8 @@
+import { signup } from "@/api/users.api";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
 import { signupSchema } from "../-schema/schema";
-import { BASE_URL } from "@/constants";
 import { toast } from "sonner";
-import { readJson, type ApiErrorBody } from "@/lib/api-client";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import IconV1 from "@/assets/variant-1.svg?react";
@@ -36,22 +35,8 @@ export function Signup() {
     );
 
     const { mutate, isPending } = useMutation({
-        mutationFn: async (signupValues: ZFormValues) => {
-            const result = await fetch(`${BASE_URL}/user/signup`, {
-                headers: {
-                    "content-type": "application/json",
-                },
-                method: "POST",
-                body: JSON.stringify(signupValues),
-                credentials: "include",
-            });
-
-            if (!result.ok) {
-                const errorBody = await readJson<ApiErrorBody>(result);
-                throw new Error(errorBody.message ?? "Sign up failed.");
-            }
-            return readJson<unknown>(result);
-        },
+        mutationFn: ({ name, email, password }: ZFormValues) =>
+            signup({ name, email, password }),
         onSuccess: async () => {
             await router.invalidate();
             await router.navigate({

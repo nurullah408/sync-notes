@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FilePlus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Note } from "@/types/entities/Note";
-import { useSidebarMutations } from "./-hooks/useSidebarMutations";
+import { useSidebarMutations } from "@/hooks/useSidebarMutations";
 import { createNewNote } from "@/lib/factories/notes.factory";
 import NoteHeader from "@/components/NoteHeader";
 import Layout from "@/components/Layout";
