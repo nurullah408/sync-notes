@@ -11,6 +11,7 @@ import { NoteBodySkeleton, NoteTitleSkeleton } from "./NoteLoader";
 import { NoteProperties } from "./NoteProperties";
 import { useNoteMutations } from "@/hooks/useNoteMutations";
 import NoteHeader from "@/components/NoteHeader";
+import { useKeepCaretVisible } from "@/hooks/useKeepCaretVisible";
 
 export function Note() {
     const params = useParams({ from: "/_auth/notes/$noteId" });
@@ -29,6 +30,9 @@ export function Note() {
         if (!input || noteTitle === undefined) return;
         if (input !== document.activeElement) input.value = noteTitle;
     }, [noteTitle]);
+
+    const scrollRef = useRef<HTMLDivElement>(null);
+    useKeepCaretVisible(scrollRef);
 
     const updateNoteTitle = useDebouncedCallback((title: string) => {
         updateNoteMutation.mutate({
@@ -76,9 +80,12 @@ export function Note() {
     const content = note ? note.content : INITIAL_EDITOR_STATE;
 
     return (
-        <div className="rounded rounded-l-none h-full w-full flex flex-col overflow-y-auto overflow-x-hidden overscroll-contain">
+        <div
+            ref={scrollRef}
+            className="rounded rounded-l-none h-full w-full flex flex-col overflow-y-auto overflow-x-hidden overscroll-contain"
+        >
             <title>{`${note?.title || "Untitled"} | Sync Notes`}</title>
-            <div className="sticky top-0 z-(--z-sticky) bg-background pb-2">
+            <div className="sticky top-0 z-(--z-sticky) bg-background pb-2 [@media(max-height:30rem)]:relative">
                 <NoteHeader />
                 <div className="mt-2 mx-auto w-full max-w-editor">
                     {isLoading ? (
@@ -118,7 +125,7 @@ export function Note() {
                             />
                         )}
                         <hr />
-                        <div className="flex-1 rounded-lg overflow-x-clip">
+                        <div className="flex-1 rounded-lg overflow-x-clip pb-16">
                             <Editor
                                 className="px-8 w-full focus:outline-none"
                                 placeholderClassName="absolute top-0 left-8 text-muted-foreground"
