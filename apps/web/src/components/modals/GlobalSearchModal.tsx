@@ -1,12 +1,12 @@
 import { useState, type ChangeEvent } from "react";
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
+import { ModalContent } from "./ModalContent";
 import { useQuery } from "@tanstack/react-query";
 import type { SearchNoteResult } from "@/types/NoteSearchResult";
 import { useNavigate } from "@tanstack/react-router";
@@ -42,10 +42,7 @@ export function GlobalSearchModal({ onClose }: GlobalSearchModalProps) {
       }}
     >
       <form>
-        <DialogContent
-          aria-describedby="This is a modal search"
-          className="min-w-2xl max-h-xl overflow-hidden rounded-[10px]"
-        >
+        <ModalContent>
           <DialogDescription>Search your notes globally</DialogDescription>
           <DialogHeader>
             <DialogTitle className="text-sm">Global Search</DialogTitle>
@@ -56,7 +53,7 @@ export function GlobalSearchModal({ onClose }: GlobalSearchModalProps) {
               autoFocus
             />
           </DialogHeader>
-          <div className="grid gap-1 overflow-y-auto">
+          <div className="grid min-h-0 gap-1 overflow-y-auto overscroll-contain">
             {isLoading
               ? Array.from({ length: 1 }).map((_, i) => (
                   <div
@@ -80,7 +77,7 @@ export function GlobalSearchModal({ onClose }: GlobalSearchModalProps) {
                 </span>
               )}
           </div>
-        </DialogContent>
+        </ModalContent>
       </form>
     </Dialog>
   );
@@ -108,7 +105,7 @@ function SearchResult({
     <button
       onClick={onClick}
       aria-description="Note link"
-      className="w-full grid text-left hover:bg-accent hover:cursor-pointer p-1 rounded-lg"
+      className="w-full grid text-left wrap-anywhere hover:bg-accent hover:cursor-pointer p-1 rounded-lg"
     >
       <span className="text-lg font-bold">{title}</span>
       <div>

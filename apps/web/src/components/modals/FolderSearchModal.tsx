@@ -3,12 +3,12 @@ import type { Folder } from "@/types/entities/Folder";
 import { useState, type ChangeEvent } from "react";
 import {
     Dialog,
-    DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
+import { ModalContent } from "./ModalContent";
 import { Folder as FolderIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { sidebarQueryOptions } from "@/queries/sidebar.queries";
@@ -53,10 +53,7 @@ export function FolderSearchModal({ noteId, onClose }: FolderSearchModalProps) {
             }}
         >
             <form>
-                <DialogContent
-                    aria-describedby="This is a modal search"
-                    className="min-w-2xl max-h-xl overflow-hidden rounded-[10px]"
-                >
+                <ModalContent>
                     <DialogDescription>
                         Search your notes globally
                     </DialogDescription>
@@ -71,7 +68,7 @@ export function FolderSearchModal({ noteId, onClose }: FolderSearchModalProps) {
                             autoFocus
                         />
                     </DialogHeader>
-                    <div className="grid gap-1 overflow-y-auto">
+                    <div className="grid min-h-0 gap-1 overflow-y-auto overscroll-contain">
                         {isLoading
                             ? Array.from({ length: 1 }).map((_, i) => (
                                   <div
@@ -99,7 +96,7 @@ export function FolderSearchModal({ noteId, onClose }: FolderSearchModalProps) {
                                 </span>
                             )}
                     </div>
-                </DialogContent>
+                </ModalContent>
             </form>
         </Dialog>
     );
@@ -114,7 +111,7 @@ function SearchResult({
         <button
             onClick={onClick}
             aria-description="Note link"
-            className="w-full grid text-left hover:bg-accent hover:cursor-pointer p-1 rounded-lg"
+            className="w-full grid text-left wrap-anywhere hover:bg-accent hover:cursor-pointer p-1 rounded-lg"
         >
             <FolderIcon className="size-4" />
             <span className="text-lg font-bold">{name}</span>
