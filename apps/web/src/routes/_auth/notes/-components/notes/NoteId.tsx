@@ -100,7 +100,7 @@ export function Note() {
                                 ref={titleRef}
                                 id="noteTitle"
                                 name="noteTitle"
-                                className="px-8 text-3xl my-2 w-full border-none font-extrabold focus:outline-none"
+                                className="px-8 text-3xl max-md:text-2xl my-2 w-full text-ellipsis border-none font-extrabold focus:outline-none"
                                 type="text"
                                 placeholder="Untitled"
                                 defaultValue={title}

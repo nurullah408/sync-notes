@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function NoteTitleSkeleton() {
     return (
         <div aria-hidden className="py-2 px-8">
-            <Skeleton className="h-9 w-1/2 rounded-md" />
+            <Skeleton className="h-9 w-1/2 rounded-md max-md:h-8" />
         </div>
     );
 }

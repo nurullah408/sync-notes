@@ -14,6 +14,8 @@ import {
 } from "@tanstack/react-router";
 import { Button } from "../ui/button";
 import { INTERACTIVE_SURFACE } from "@/lib/note-property-ui";
+import { MOBILE_ROW } from "@/lib/mobile-ui";
+import { cn } from "@/lib/utils";
 
 export function SettingsSidebarContent() {
     const matcher = useMatchRoute();
@@ -42,28 +44,44 @@ export function SettingsSidebarContent() {
         <SidebarContent className="px-2 mt-2">
             <Button
                 variant="ghost"
-                className={`justify-start gap-1 hover:cursor-pointer ${INTERACTIVE_SURFACE}`}
+                className={cn(
+                    "justify-start gap-1 hover:cursor-pointer",
+                    INTERACTIVE_SURFACE,
+                    MOBILE_ROW,
+                )}
                 onClick={onClickBack}
             >
                 <ArrowLeft /> Back
             </Button>
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={isGeneral}>
+                    <SidebarMenuButton
+                        asChild
+                        isActive={isGeneral}
+                        className={MOBILE_ROW}
+                    >
                         <Link to="/settings/general">
                             <Settings /> General
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={isAccount}>
+                    <SidebarMenuButton
+                        asChild
+                        isActive={isAccount}
+                        className={MOBILE_ROW}
+                    >
                         <Link to="/settings/account">
                             <User /> Account
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={isBilling}>
+                    <SidebarMenuButton
+                        asChild
+                        isActive={isBilling}
+                        className={MOBILE_ROW}
+                    >
                         <Link to="/settings/billing">
                             <CreditCard /> Billing
                         </Link>

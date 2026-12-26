@@ -45,7 +45,7 @@ export default function Profile({ className = "" }: IProfileProps) {
     return (
         <Popover>
             <PopoverTrigger asChild>
-                <div className="rounded-lg">
+                <div className="rounded-lg max-md:flex max-md:size-11 max-md:items-center max-md:justify-center">
                     <Avatar>
                         {/* /auth/me returns no avatar image, so the fallback is the only state. */}
                         <AvatarFallback className="text-foreground">

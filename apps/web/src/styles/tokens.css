@@ -334,6 +334,17 @@
     --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* Phones: the two small text steps go up, so UI text is 14px at the least and
+   normally 16px. Matches Tailwind's `max-md`. */
+@media (width < 48rem) {
+    :root {
+        --text-xs: 0.875rem;
+        --text-xs--line-height: 1.25rem;
+        --text-sm: 1rem;
+        --text-sm--line-height: 1.5rem;
+    }
+}
+
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
     :root {

@@ -167,7 +167,7 @@ export function Login() {
                         <span>Don't have an account? </span>
                         <Link
                             to="/signup"
-                            className="underline underline-offset-1"
+                            className="underline underline-offset-1 max-md:whitespace-nowrap\"
                             viewTransition={{ types: ["slide-right"] }}
                         >
                             Sign up

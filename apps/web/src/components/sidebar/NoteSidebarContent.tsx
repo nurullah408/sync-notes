@@ -10,6 +10,8 @@ import type { NoteMeta } from "@/types/entities/Note";
 import { createNewFolder } from "@/lib/factories/folders.factory";
 import { useGlobalStore } from "@/store/store";
 import { buildFlatList } from "@/lib/sidebar-utils";
+import { MOBILE_ICON_BUTTON, MOBILE_ROW } from "@/lib/mobile-ui";
+import { cn } from "@/lib/utils";
 import FlatItem from "@/components/FlatItem";
 import { useSidebarMutations } from "@/hooks/useSidebarMutations";
 
@@ -147,7 +149,10 @@ export function NotesSidebarContent() {
             <div>
                 <Button
                     variant={"outline"}
-                    className="justify-start w-full rounded-md border-0 bg-background text-muted-foreground"
+                    className={cn(
+                        "justify-start w-full rounded-md border-0 bg-background text-muted-foreground",
+                        MOBILE_ROW,
+                    )}
                     onClick={onOpenSearch}
                 >
                     <Search /> Search
@@ -158,7 +163,7 @@ export function NotesSidebarContent() {
                     onClick={() => onCreateNewNote()}
                     variant="outline"
                     size="icon-sm"
-                    className="rounded-[10px]"
+                    className={cn("rounded-[10px]", MOBILE_ICON_BUTTON)}
                 >
                     <Plus className="size-4" />
                 </Button>
@@ -166,7 +171,7 @@ export function NotesSidebarContent() {
                     onClick={onCreateNewFolder}
                     variant="outline"
                     size="icon-sm"
-                    className="rounded-[10px]"
+                    className={cn("rounded-[10px]", MOBILE_ICON_BUTTON)}
                 >
                     <FolderPlus className="size-4" />
                 </Button>

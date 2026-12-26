@@ -80,6 +80,14 @@
     }
 }
 
+/* The mobile sidebar fills the screen. Unlayered, so it beats the Sheet's width
+   utilities without editing components/ui. */
+[data-slot="sidebar"][data-mobile="true"] {
+    width: 100%;
+    max-width: none;
+    border-right: 0;
+}
+
 /* View transitions: slide left */
 html:active-view-transition-type(slide-left) {
     &::view-transition-old(main-content) {

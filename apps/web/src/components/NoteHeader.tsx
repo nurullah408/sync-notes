@@ -4,6 +4,7 @@ import { useNoteMutations } from "@/hooks/useNoteMutations";
 import { Button } from "./ui/button";
 import { Check, CircleAlert, LoaderPinwheel } from "lucide-react";
 import Profile from "./ProfileDropdown";
+import { MOBILE_ICON_BUTTON } from "@/lib/mobile-ui";
 import { cn } from "@/lib/utils";
 import { NoteBreadcrumbs } from "./NoteBreadcrumbs";
 import { HeaderThemeMenu } from "./HeaderThemeMenu";
@@ -20,14 +21,15 @@ export default function NoteHeader() {
 
     const { isPending, isError } = updateNoteMutation;
 
+    // Phones give the path its own full-width row under the buttons.
     const containerClass =
-        "flex gap-1 items-center justify-between border-b py-0.5 pr-4 mb-1 bg-muted";
+        "flex gap-1 items-center justify-between border-b py-0.5 pr-4 mb-1 bg-muted max-md:flex-wrap max-md:pl-1";
 
     if (!params) {
         return (
             <div className={containerClass}>
                 {/* Note header left side */}
-                <div className="flex items-center gap-0.5">
+                <div className="flex items-center gap-0.5 max-md:contents">
                     <div
                         className={cn(
                             "flex gap-1 items-center rounded-xl",
@@ -36,7 +38,10 @@ export default function NoteHeader() {
                                 "invisible pointer-events-none",
                         )}
                     >
-                        <SidebarTrigger variant={"outline"} className="" />
+                        <SidebarTrigger
+                            variant={"outline"}
+                            className={MOBILE_ICON_BUTTON}
+                        />
                     </div>
                     <NoteBreadcrumbs />
                 </div>
@@ -63,14 +68,14 @@ export default function NoteHeader() {
     return (
         <div className={containerClass}>
             {/* Note header left side */}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 max-md:contents">
                 <div
                     className={cn(
                         "flex gap-1 items-center rounded-xl text-primary",
                         !isMobile && open && "invisible pointer-events-none",
                     )}
                 >
-                    <SidebarTrigger />
+                    <SidebarTrigger className={MOBILE_ICON_BUTTON} />
                 </div>
                 <NoteBreadcrumbs noteId={params.noteId} />
             </div>

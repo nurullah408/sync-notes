@@ -1,7 +1,7 @@
 import { sidebarQueryOptions } from "@/queries/sidebar.queries";
 import { buildBreadCrumb } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -20,6 +20,12 @@ import {
     DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 
+// Phones keep the path on one line and cut long names short.
+const PATH = "max-md:order-last max-md:w-full max-md:min-w-0 max-md:px-2";
+const LIST = "max-md:min-h-7 max-md:flex-nowrap";
+const CRUMB = "max-md:min-w-0";
+const NAME = "max-md:truncate";
+
 /** Home › Settings › <current page> on settings routes, the note's folder path everywhere else. */
 export function NoteBreadcrumbs({ noteId }: { noteId?: string }) {
     const page = useMatches()
@@ -37,30 +43,32 @@ function SettingsBreadcrumbs({
 }) {
     const PageIcon = page.icon;
     return (
-        <Breadcrumb>
-            <BreadcrumbList>
+        <Breadcrumb className={PATH}>
+            <BreadcrumbList className={LIST}>
                 <BreadcrumbItem>
                     <Link
                         to="/notes"
                         aria-label="Notes"
                         className="rounded-md hover:bg-accent"
                     >
-                        <Home className="size-4" />
+                        <Home className="size-4 shrink-0" />
                     </Link>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator />
+                <BreadcrumbSeparator className="max-md:shrink-0" />
                 <BreadcrumbItem>
                     <Link
                         to="/settings/general"
                         className="flex items-center gap-1 rounded-sm p-0.5 hover:bg-accent"
                     >
-                        <Settings className="size-4" /> Settings
+                        <Settings className="size-4 shrink-0" /> Settings
                     </Link>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                    <PageIcon className="size-4" />
-                    <BreadcrumbPage>{page.label}</BreadcrumbPage>
+                <BreadcrumbSeparator className="max-md:shrink-0" />
+                <BreadcrumbItem className={CRUMB}>
+                    <PageIcon className="size-4 shrink-0" />
+                    <BreadcrumbPage className={NAME}>
+                        {page.label}
+                    </BreadcrumbPage>
                 </BreadcrumbItem>
             </BreadcrumbList>
         </Breadcrumb>
@@ -82,21 +90,21 @@ function NotePathBreadcrumbs({ noteId }: { noteId?: string }) {
 
     if (isLoading || !data) {
         return (
-            <Breadcrumb>
-                <BreadcrumbList>
+            <Breadcrumb className={PATH}>
+                <BreadcrumbList className={LIST}>
                     <BreadcrumbItem>
                         <Link
                             to="/notes"
                             className="rounded-md hover:bg-accent"
                         >
-                            <Home className="size-4" />
+                            <Home className="size-4 shrink-0" />
                         </Link>
                     </BreadcrumbItem>
-                    {hasParams ? <BreadcrumbSeparator /> : null}
+                    {hasParams ? <BreadcrumbSeparator className="max-md:shrink-0" /> : null}
                     <BreadcrumbItem>
                         <Skeleton />
                     </BreadcrumbItem>
-                    <BreadcrumbSeparator />
+                    <BreadcrumbSeparator className="max-md:shrink-0" />
                     <BreadcrumbItem>
                         <Skeleton />
                     </BreadcrumbItem>
@@ -105,32 +113,40 @@ function NotePathBreadcrumbs({ noteId }: { noteId?: string }) {
         );
     }
     return (
-        <Breadcrumb>
-            <BreadcrumbList>
+        <Breadcrumb className={PATH}>
+            <BreadcrumbList className={LIST}>
                 <BreadcrumbItem>
                     <Link to="/notes" className="rounded-md hover:bg-accent">
-                        <Home className="size-4" />
+                        <Home className="size-4 shrink-0" />
                     </Link>
                 </BreadcrumbItem>
-                {hasParams ? <BreadcrumbSeparator /> : null}
+                {hasParams ? <BreadcrumbSeparator className="max-md:shrink-0" /> : null}
                 {breadcrumbs.map((crumb) => {
                     if (crumb.type === "folder") {
                         return (
-                            <>
-                                <BreadcrumbItem>
+                            <Fragment key={`folder-${crumb.id}`}>
+                                <BreadcrumbItem className={CRUMB}>
                                     <DropdownMenu>
-                                        <DropdownMenuTrigger className="hover:bg-accent rounded-sm p-0.5 flex items-center gap-1">
-                                            <Folder className="size-4" />{" "}
-                                            {crumb.name}
+                                        <DropdownMenuTrigger className="hover:bg-accent rounded-sm p-0.5 flex items-center gap-1 max-md:min-w-0">
+                                            <Folder className="size-4 shrink-0" />
+                                            <span className={NAME}>
+                                                {crumb.name}
+                                            </span>
                                         </DropdownMenuTrigger>
-                                        <DropdownMenuContent className="rounded-md">
+                                        <DropdownMenuContent
+                                            collisionPadding={8}
+                                            className="rounded-md max-md:w-max max-md:max-w-(--radix-dropdown-menu-content-available-width)"
+                                        >
                                             {data?.data.notes
                                                 .filter(
                                                     (n) =>
                                                         n.folderId === crumb.id,
                                                 )
                                                 .map((note) => (
-                                                    <DropdownMenuItem className="">
+                                                    <DropdownMenuItem
+                                                        key={`note-${note.id}`}
+                                                        asChild
+                                                    >
                                                         <Link
                                                             to="/notes/$noteId"
                                                             params={{
@@ -138,21 +154,27 @@ function NotePathBreadcrumbs({ noteId }: { noteId?: string }) {
                                                             }}
                                                             className="flex items-center gap-1"
                                                         >
-                                                            <FileText className="size-4" />{" "}
-                                                            {note.title}
+                                                            <FileText className="size-4 shrink-0" />
+                                                            <span className={NAME}>
+                                                                {note.title}
+                                                            </span>
                                                         </Link>
                                                     </DropdownMenuItem>
                                                 ))}
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </BreadcrumbItem>
-                                <BreadcrumbSeparator />
-                            </>
+                                <BreadcrumbSeparator className="max-md:shrink-0" />
+                            </Fragment>
                         );
                     }
                     return (
-                        <BreadcrumbItem>
-                            <FileText className="size-4" /> {crumb.name}
+                        <BreadcrumbItem
+                            key={`note-${crumb.id}`}
+                            className={CRUMB}
+                        >
+                            <FileText className="size-4 shrink-0" />
+                            <span className={NAME}>{crumb.name}</span>
                         </BreadcrumbItem>
                     );
                 })}
