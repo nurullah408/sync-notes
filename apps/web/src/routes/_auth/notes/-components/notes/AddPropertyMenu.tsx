@@ -25,7 +25,7 @@ export function AddPropertyMenu({ disabled, onAdd }: AddPropertyMenuProps) {
                     variant="ghost"
                     size="sm"
                     className={cn(
-                        "self-start text-muted-foreground",
+                        "self-start text-muted-foreground max-md:text-base",
                         INTERACTIVE_SURFACE,
                     )}
                 >

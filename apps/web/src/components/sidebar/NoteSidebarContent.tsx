@@ -1,5 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { SidebarContent, SidebarMenuItem } from "@/components/ui/sidebar";
+import {
+    SidebarContent,
+    SidebarFooter,
+    SidebarMenuItem,
+    useSidebar,
+} from "@/components/ui/sidebar";
 import { sidebarQueryOptions } from "@/queries/sidebar.queries";
 import { useQuery } from "@tanstack/react-query";
 import { FolderPlus, Plus, Search } from "lucide-react";
@@ -10,7 +15,7 @@ import type { NoteMeta } from "@/types/entities/Note";
 import { createNewFolder } from "@/lib/factories/folders.factory";
 import { useGlobalStore } from "@/store/store";
 import { buildFlatList } from "@/lib/sidebar-utils";
-import { MOBILE_ICON_BUTTON, MOBILE_ROW } from "@/lib/mobile-ui";
+import { MOBILE_ICON_BUTTON } from "@/lib/mobile-ui";
 import { cn } from "@/lib/utils";
 import FlatItem from "@/components/FlatItem";
 import { useSidebarMutations } from "@/hooks/useSidebarMutations";
@@ -18,6 +23,7 @@ import { useSidebarMutations } from "@/hooks/useSidebarMutations";
 export function NotesSidebarContent() {
     const navigate = useNavigate();
     const location = useLocation();
+    const { isMobile } = useSidebar();
 
     const openModal = useGlobalStore((state) => state.openModal);
 
@@ -144,38 +150,31 @@ export function NotesSidebarContent() {
         return buildFlatList(notes, folders, collapsedFolders);
     }, [data, collapsedFolders, isLoading]);
 
-    return (
-        <SidebarContent className="px-2 mt-2">
-            <div>
-                <Button
-                    variant={"outline"}
-                    className={cn(
-                        "justify-start w-full rounded-md border-0 bg-background text-muted-foreground",
-                        MOBILE_ROW,
-                    )}
-                    onClick={onOpenSearch}
-                >
-                    <Search /> Search
-                </Button>
-            </div>
-            <div className="flex items-center gap-2">
-                <Button
-                    onClick={() => onCreateNewNote()}
-                    variant="outline"
-                    size="icon-sm"
-                    className={cn("rounded-[10px]", MOBILE_ICON_BUTTON)}
-                >
-                    <Plus className="size-4" />
-                </Button>
-                <Button
-                    onClick={onCreateNewFolder}
-                    variant="outline"
-                    size="icon-sm"
-                    className={cn("rounded-[10px]", MOBILE_ICON_BUTTON)}
-                >
-                    <FolderPlus className="size-4" />
-                </Button>
-            </div>
+    const createButtons = (
+        <div className="flex items-center gap-2">
+            <Button
+                aria-label="New note"
+                onClick={() => onCreateNewNote()}
+                variant="outline"
+                size="icon-sm"
+                className={cn("rounded-[10px]", MOBILE_ICON_BUTTON)}
+            >
+                <Plus className="size-4" />
+            </Button>
+            <Button
+                aria-label="New folder"
+                onClick={onCreateNewFolder}
+                variant="outline"
+                size="icon-sm"
+                className={cn("rounded-[10px]", MOBILE_ICON_BUTTON)}
+            >
+                <FolderPlus className="size-4" />
+            </Button>
+        </div>
+    );
+
+    const list = (
+        <>
             {isLoading
                 ? Array.from({ length: 10 }).map((_, i) => (
                       <SidebarMenuItem
@@ -196,6 +195,43 @@ export function NotesSidebarContent() {
                           onDelete,
                       }),
                   )}
+        </>
+    );
+
+    // Phones put the actions in a bar at the bottom, within reach of a thumb.
+    if (isMobile) {
+        return (
+            <>
+                <SidebarContent className="px-2 mt-2">{list}</SidebarContent>
+                <SidebarFooter className="flex-row items-center justify-between border-t">
+                    {createButtons}
+                    <Button
+                        aria-label="Search"
+                        variant="outline"
+                        size="icon-sm"
+                        className={cn("rounded-[10px]", MOBILE_ICON_BUTTON)}
+                        onClick={onOpenSearch}
+                    >
+                        <Search />
+                    </Button>
+                </SidebarFooter>
+            </>
+        );
+    }
+
+    return (
+        <SidebarContent className="px-2 mt-2">
+            <div>
+                <Button
+                    variant={"outline"}
+                    className="justify-start w-full rounded-md border-0 bg-background text-muted-foreground"
+                    onClick={onOpenSearch}
+                >
+                    <Search /> Search
+                </Button>
+            </div>
+            {createButtons}
+            {list}
         </SidebarContent>
     );
 }

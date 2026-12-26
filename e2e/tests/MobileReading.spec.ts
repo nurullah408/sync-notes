@@ -27,7 +27,8 @@ test('a phone shows a long note path on one line with readable text', async ({ p
 
     // Assert
     await expect(path).toContainText(title);
-    await expect(list).toHaveCSS('font-size', '14px');
+    await expect(list).toHaveCSS('font-size', '16px');
+    await expect(page.getByRole('button', { name: 'Add Property' })).toHaveCSS('font-size', '16px');
     expect((await list.boundingBox())?.height).toBeLessThan(32);
     await expect(page.locator('[data-slot="avatar"]')).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

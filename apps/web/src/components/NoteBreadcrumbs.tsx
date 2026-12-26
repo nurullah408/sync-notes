@@ -22,7 +22,7 @@ import {
 
 // Phones keep the path on one line and cut long names short.
 const PATH = "max-md:order-last max-md:w-full max-md:min-w-0 max-md:px-2";
-const LIST = "max-md:min-h-7 max-md:flex-nowrap";
+const LIST = "max-md:min-h-7 max-md:flex-nowrap max-md:text-base";
 const CRUMB = "max-md:min-w-0";
 const NAME = "max-md:truncate";
 
@@ -146,6 +146,7 @@ function NotePathBreadcrumbs({ noteId }: { noteId?: string }) {
                                                     <DropdownMenuItem
                                                         key={`note-${note.id}`}
                                                         asChild
+                                                        className="max-md:text-base"
                                                     >
                                                         <Link
                                                             to="/notes/$noteId"

@@ -20,6 +20,15 @@ test('the sidebar fills a small screen and gets out of the way of the chosen not
     await expect.poll(async () => (await sidebar.boundingBox())?.width).toBe(width);
     await expect(link).toHaveCSS('font-size', '16px');
 
+    // Create buttons bottom left, search bottom right
+    const boxOf = async (name: string) =>
+      (await sidebar.getByRole('button', { name, exact: true }).boundingBox()) ?? { x: NaN, y: NaN, width: NaN, height: NaN };
+    const [note, folder, search] = [await boxOf('New note'), await boxOf('New folder'), await boxOf('Search')];
+    for (const button of [note, folder, search]) expect(button.y + button.height).toBeGreaterThan(844 - 24);
+    expect(note.x).toBeLessThan(folder.x);
+    expect(folder.x + folder.width).toBeLessThan(width / 2);
+    expect(search.x + search.width).toBeGreaterThan(width - 24);
+
     await link.click();
     await expect(sidebar).toBeHidden();
     await expect(titleInput(page)).toHaveValue(title);
