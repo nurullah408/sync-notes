@@ -30,7 +30,7 @@ Swagger UI is served at `http://localhost:3000/api`.
 | --- | --- | --- |
 | `DATABASE_URL` | yes | PostgreSQL connection. With the Compose file: `postgresql://postgres:postgres@localhost:5432/notesdb` |
 | `DIRECT_URL` | no | Direct connection for migrations when `DATABASE_URL` is a pooler |
-| `JWT_SECRET` | yes | Signs access tokens |
+| `JWT_SECRET` | yes | Signs access tokens, which expire after 15 minutes |
 | `JWT_REFRESH_SECRET` | yes | Signs refresh tokens |
 | `JWT_ACCESS_TOKEN_MAX_AGE` | yes | Access cookie lifetime in milliseconds |
 | `JWT_REFRESH_TOKEN_MAX_AGE` | yes | Refresh cookie lifetime in milliseconds |

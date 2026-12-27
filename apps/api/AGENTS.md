@@ -20,6 +20,8 @@ One folder per module under `src/`, registered in `app.module.ts`.
 - There is no `PrismaModule`: list the `Prisma` service in the module's `providers`.
 - There is no global auth guard: a route is **public** unless it or its controller has
   `@UseGuards(JwtAuthGuard)`. JWTs are read from httpOnly cookies, not a bearer header.
+- `@Throttle` does nothing on its own: add `@UseGuards(EmailThrottlerGuard)` too, which counts
+  per `email` in the body. A spec that builds such a controller imports `ThrottlerModule`.
 - Take the user with `@GetUser()` and pass `userId` as the service's first argument.
 - The web app calls each controller from `apps/web/src/api/<entity>.api.ts`. Change both.
 

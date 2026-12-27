@@ -15,6 +15,7 @@ import { VerifyEmailDto } from './dto/verify-email.dto';
 import { Throttle } from '@nestjs/throttler';
 import { ResendOtpDto } from './dto/resend-otp.dto';
 import { SigninDto } from './dto/signin.dto';
+import { EmailThrottlerGuard } from './guards/EmailThrottler.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -50,6 +51,7 @@ export class AuthController {
     };
   }
 
+  @UseGuards(EmailThrottlerGuard)
   @Throttle({ default: { limit: 1, ttl: 60_000 } })
   @Post('resend-otp')
   async resendOtp(@Body() dto: ResendOtpDto) {

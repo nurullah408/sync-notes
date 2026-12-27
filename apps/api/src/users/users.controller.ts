@@ -4,6 +4,7 @@ import { Throttle } from '@nestjs/throttler';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { JwtAuthGuard } from '@/auth/guards/jwt.auth-guard';
+import { EmailThrottlerGuard } from '@/auth/guards/EmailThrottler.guard';
 import { GetUser } from '@/auth/decorators/get-user.decorator';
 import type { RequestUser } from '@/auth/types/JwtPayload';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -24,6 +25,7 @@ export class UsersController {
     return this.usersService.update(user.id, updateUserDto);
   }
 
+  @UseGuards(EmailThrottlerGuard)
   @Throttle({ default: { limit: 1, ttl: 60_000 } })
   @Post('forgot-password')
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
