@@ -5,6 +5,7 @@ import { Prisma } from '@/prisma/prisma.service';
 import { extractJwtFromCookie } from './jwt.extractor';
 import { JwtPayload } from '../types/JwtPayload';
 import { Injectable } from '@nestjs/common';
+import { ACCESS_TOKEN_LIFETIME } from '@/constants';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
@@ -15,6 +16,8 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([extractJwtFromCookie]),
       ignoreExpiration: false,
+      // Also checks `iat`, so a token signed without `exp` still ages out.
+      jsonWebTokenOptions: { maxAge: ACCESS_TOKEN_LIFETIME },
       secretOrKey: configService.get<string>('JWT_SECRET') || '',
     });
   }

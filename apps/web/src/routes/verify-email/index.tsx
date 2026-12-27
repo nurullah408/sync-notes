@@ -2,6 +2,7 @@ import {
     resendOtp as resendOtpRequest,
     verifyEmail,
 } from "@/api/auth.api";
+import { isRateLimited } from "@/lib/ApiError";
 import { authQueryOptions } from "@/queries/auth.queries";
 import { queryClient } from "@/lib/query-client";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
@@ -72,8 +73,12 @@ function Index() {
         onSuccess: () => {
             toast.success("OTP resent successfully.");
         },
-        onError: () => {
-            toast.error("Something went wrong.");
+        onError: (error) => {
+            toast.error(
+                isRateLimited(error)
+                    ? "Please wait a minute before requesting another code."
+                    : "Something went wrong.",
+            );
         },
     });
 

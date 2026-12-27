@@ -1,13 +1,11 @@
 import { requestPasswordReset } from "@/api/users.api";
 import { SettingsRow } from "@/components/SettingsRow";
 import { Button } from "@/components/ui/button";
-import { ApiError } from "@/lib/ApiError";
+import { isRateLimited } from "@/lib/ApiError";
 import { useMutation } from "@tanstack/react-query";
 
-const TOO_MANY_REQUESTS = 429;
-
 function errorMessage(error: Error): string {
-    if (error instanceof ApiError && error.statusCode === TOO_MANY_REQUESTS) {
+    if (isRateLimited(error)) {
         return "Please wait a minute before requesting another link.";
     }
     return error.message;

@@ -1,5 +1,10 @@
 # TODO: Note Links, Backlinks & Sub-pages
 
+> **Status (December 2026): not implemented.** `InternalLinkNode` and its plugins were removed in
+> commit `13c8bf6`, so mentions of "the current" node below describe deleted code: Phase A means
+> building it, not correcting it. Still present: the schema and types in `packages/lexical`,
+> `InternalLinkOption`, and the `internalLink` theme key.
+
 > Captured from a design review of the current `InternalLinkNode` implementation.
 > Purpose: correct the existing inline-link node and address the edge cases surfaced.
 

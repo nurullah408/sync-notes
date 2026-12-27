@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { Prisma } from './prisma/prisma.service';
 import { PrismaExceptionFilter } from './prisma/PrismaException.filter';
 import { NotesModule } from './notes/notes.module';
@@ -18,6 +19,8 @@ import { UsersModule } from './users/users.module';
     ConfigModule.forRoot({
       envFilePath: '.env',
     }),
+    // Counts are held in memory; applies only to routes that use a guard.
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 1 }]),
     UsersModule,
     NotesModule,
     AuthModule,

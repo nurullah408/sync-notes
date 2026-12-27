@@ -17,6 +17,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Controller, useForm } from "react-hook-form";
 import IconV1 from "@/assets/variant-1.svg?react";
 import { requestPasswordReset } from "@/api/users.api";
+import { isRateLimited } from "@/lib/ApiError";
 import { useMutation } from "@tanstack/react-query";
 import { forgotPasswordSchema } from "./-schema/schema";
 import { z } from "zod";
@@ -32,7 +33,7 @@ type ZFormValues = z.infer<typeof forgotPasswordSchema>;
 function ForgotPassword() {
     const [submitted, setSubmitted] = useState(false);
 
-    const { mutate, isPending } = useMutation({
+    const { mutate, isPending, error } = useMutation({
         mutationFn: ({ email }: ZFormValues) => requestPasswordReset(email),
         onSuccess: () => {
             setSubmitted(true);
@@ -104,6 +105,12 @@ function ForgotPassword() {
                                 )}
                             />
                         </FieldGroup>
+                        {error && isRateLimited(error) && (
+                            <FieldError>
+                                Please wait a minute before requesting another
+                                link.
+                            </FieldError>
+                        )}
                         <Button type="submit" disabled={isPending}>
                             Submit
                         </Button>

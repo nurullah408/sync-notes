@@ -4,9 +4,10 @@ Add a list of typed properties to each note, editable above the editor body and
 autosaved like title/content. v1 types: Text, Number, Select, Multi-select,
 Checkbox, URL, Email, Created Time.
 
-> **Status: implemented** on `feature-note-attributes` (December 2026), not yet merged or
-> deployed. Unit, API and end-to-end tests cover it (see Verify). Before deploying: count
-> the `Edge` rows in production (Migration, step 1), and see **Open items** at the end.
+> **Status: implemented** and merged into `main` (December 2026). Unit, API and end-to-end
+> tests cover it (see Verify). Deployment is not recorded here: if production has not run these
+> migrations yet, count its `Edge` rows first (Migration, step 1), because the API container
+> runs `prisma migrate deploy` on start. See also **Open items** at the end.
 
 ## Scope
 

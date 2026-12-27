@@ -1,5 +1,6 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { ThrottlerModule } from '@nestjs/throttler';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { UsersController } from '../users/users.controller';
@@ -13,12 +14,19 @@ describe('public routes', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
+      imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 1 }])],
       controllers: [AuthController, UsersController],
       providers: [
-        { provide: AuthService, useValue: { signin } },
+        {
+          provide: AuthService,
+          useValue: { signin, resendOtp: jest.fn().mockResolvedValue({}) },
+        },
         {
           provide: UsersService,
-          useValue: { findAll: jest.fn().mockResolvedValue([]) },
+          useValue: {
+            findAll: jest.fn().mockResolvedValue([]),
+            forgotPassword: jest.fn().mockResolvedValue({}),
+          },
         },
       ],
     }).compile();
@@ -55,4 +63,29 @@ describe('public routes', () => {
       .send({ email: 'a@b.co', password: 'short' })
       .expect(201);
   });
+
+  // Counts live as long as the app, so each case uses its own address.
+  describe.each(['/auth/resend-otp', '/users/forgot-password'])(
+    'rate limit on %s',
+    (path) => {
+      const post = (email: string) =>
+        request(app.getHttpServer()).post(path).send({ email });
+      const name = path.split('/').pop();
+
+      it('should_reject_a_second_request_for_the_same_address', async () => {
+        await post(`same-${name}@b.co`).expect(201);
+        await post(`same-${name}@b.co`).expect(429);
+      });
+
+      it('should_ignore_letter_case_in_the_address', async () => {
+        await post(`case-${name}@b.co`).expect(201);
+        await post(`CASE-${name}@B.co`).expect(429);
+      });
+
+      it('should_not_limit_a_different_address', async () => {
+        await post(`first-${name}@b.co`).expect(201);
+        await post(`second-${name}@b.co`).expect(201);
+      });
+    },
+  );
 });
