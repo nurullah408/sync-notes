@@ -18,6 +18,14 @@ const elementStubs = {
     hasPointerCapture: () => false,
     releasePointerCapture: () => {},
 };
+// Lexical measures the caret to place its menus.
+if (!("getBoundingClientRect" in Range.prototype)) {
+    Object.defineProperty(Range.prototype, "getBoundingClientRect", {
+        value: () => new DOMRect(),
+        configurable: true,
+        writable: true,
+    });
+}
 for (const [name, value] of Object.entries(elementStubs)) {
     if (!(name in Element.prototype)) {
         Object.defineProperty(Element.prototype, name, {

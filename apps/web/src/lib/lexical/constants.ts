@@ -16,3 +16,6 @@ export const TABLE_HOVER_ZONE = {
     right: TABLE_MENU_GAP + TABLE_BUTTON_THICKNESS + TABLE_HOVER_SLACK,
     bottom: TABLE_MENU_GAP + TABLE_BUTTON_THICKNESS + TABLE_HOVER_SLACK,
 };
+
+// Code blocks: gap between the language button and the block's corner.
+export const CODE_CONTROL_INSET = 6;

@@ -29,7 +29,7 @@ pnpm 11 workspace. Never use npm or yarn.
   Add `pnpm dev:shared` when editing `packages/shared`
 - Before committing: `pnpm typecheck`, `pnpm lint` (the API's lint rewrites files), `pnpm test`.
   Add `pnpm build:web` after CSS or class-name changes: Tailwind drops unknown utilities silently
-- Before pushing UI or API changes: `pnpm test:e2e`
+- `pnpm test:e2e`: run it only when integrating new API endpoints, not for every feature
 - One package: `pnpm --filter @sync-notes/<web|api|shared> <script>`
 - API Jest needs `--experimental-vm-modules` (ESM dependencies): use the `test` script, not `jest`
 
