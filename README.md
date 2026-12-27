@@ -26,6 +26,7 @@ note with typed properties.
 
 - Rich-text editor powered by Lexical
 - Text formatting and structured content
+- Code blocks with syntax highlighting and a language picker
 - Automatic saving of note changes
 
 ### Note Properties

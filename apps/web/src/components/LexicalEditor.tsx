@@ -22,6 +22,7 @@ import {
     ORDERED_LIST,
     CHECK_LIST,
     QUOTE,
+    CODE,
 } from "@lexical/markdown";
 
 import type { EditorState } from "lexical";
@@ -33,6 +34,8 @@ import { InitializePlugin } from "@/lib/lexical/plugins/InitializePlugin";
 import { SlashMenuPlugin } from "@/lib/lexical/plugins/SlashMenuPlugin";
 import { DraggableBlocksPlugin } from "@/lib/lexical/plugins/DraggableBlocksPlugin";
 import TableActionButtonsPlugin from "@/lib/lexical/plugins/TableActionButtonsPlugin";
+import { CodeHighlightPlugin } from "@/lib/lexical/plugins/CodeHighlightPlugin";
+import { CodeLanguagePlugin } from "@/lib/lexical/plugins/CodeLanguagePlugin";
 
 interface EditorProps {
     initialContent: string;
@@ -82,6 +85,7 @@ export function Editor({
         ORDERED_LIST,
         CHECK_LIST,
         QUOTE,
+        CODE,
     ];
 
     const [anchorElement, setAnchorElement] = useState<HTMLDivElement | null>(
@@ -143,6 +147,8 @@ export function Editor({
                     transformers={CUSTOM_MARKDOWN_TRANSFORMERS}
                 />
                 <SlashMenuPlugin />
+                <CodeHighlightPlugin />
+                <CodeLanguagePlugin />
                 <TablePlugin hasHorizontalScroll />
                 <TableActionButtonsPlugin />
                 {anchorElement && (

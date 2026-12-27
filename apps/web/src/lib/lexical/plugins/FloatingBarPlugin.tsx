@@ -26,6 +26,7 @@ import {
 import { useCallback, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { readFormats } from "../utils";
+import { $isInCode } from "../code";
 
 const EMPTY_FORMATS = DEFAULT_FORMATS;
 
@@ -69,7 +70,9 @@ function useHasTextSelection(): boolean {
             return (
                 $isRangeSelection(selection) &&
                 !selection.isCollapsed() &&
-                selection.getTextContent().trim() !== ""
+                selection.getTextContent().trim() !== "" &&
+                // Text formats do nothing on highlighted code.
+                !selection.getNodes().every($isInCode)
             );
         });
 

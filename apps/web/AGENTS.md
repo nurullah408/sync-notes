@@ -23,6 +23,11 @@ list in `LexicalEditor.tsx` + theme key + markdown transformer if it should roun
 
 Plugins live in `src/lib/lexical/plugins/` and are mounted in `LexicalEditor.tsx`.
 
+Code blocks: `CodeHighlightPlugin` tokenizes them (Prism) and `CodeLanguagePlugin` draws their
+language menus. An extra grammar is imported in the first and listed in `lib/lexical/code.ts`.
+Loading a state skips node transforms, so `InitializePlugin` re-highlights after loading; any
+update made while loading must carry `INITIALIZE_EDITOR_TAG`, or opening a note saves it.
+
 - `EDITOR_THEME`'s type accepts any key, so typos aren't caught: check `lexical/LexicalEditor.d.ts`.
 - Unused-looking theme keys (`internalLink`, `autocomplete`, `image`, `link`, `mark`, `hr`) are for
   planned nodes (`docs/TODO-note-links-backlinks-subpages.md`). Keep them.

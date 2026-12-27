@@ -6,6 +6,8 @@ import {
 } from "@lexical/react/LexicalTypeaheadMenuPlugin";
 // functions and commands
 import { $createHeadingNode, $createQuoteNode } from "@lexical/rich-text";
+import { $createCodeNode } from "@lexical/code";
+import { $setBlocksType } from "@lexical/selection";
 import {
     $createParagraphNode,
     $getSelection,
@@ -23,6 +25,7 @@ import { useCallback, useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
     CheckSquare,
+    Code,
     Heading1,
     Heading2,
     Heading3,
@@ -192,6 +195,23 @@ export function SlashMenuPlugin() {
                     },
                 },
                 <Quote key={"quote-icon"} className="size-4" />,
+            ),
+            new SlashMenuOption(
+                "Code Block",
+                {
+                    onSelect: () => {
+                        editor.update(() => {
+                            const selection = $getSelection();
+                            if ($isRangeSelection(selection)) {
+                                // Keeps the text already in the block.
+                                $setBlocksType(selection, () =>
+                                    $createCodeNode(),
+                                );
+                            }
+                        });
+                    },
+                },
+                <Code key={"code-icon"} className="size-4" />,
             ),
             new SlashMenuOption(
                 "Table",

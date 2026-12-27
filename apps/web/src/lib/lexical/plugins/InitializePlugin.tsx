@@ -1,6 +1,9 @@
 import { useEffect, useRef } from "react";
+import { $isCodeHighlightNode } from "@lexical/code";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
+import { HISTORY_MERGE_TAG } from "lexical";
 import { INITIALIZE_EDITOR_TAG } from "@/lib/constants";
+import { $findCodeNodes } from "../code";
 
 export function InitializePlugin({ json }: { json: string | null }) {
     const [editor] = useLexicalComposerContext();
@@ -26,6 +29,20 @@ export function InitializePlugin({ json }: { json: string | null }) {
             editor.setEditorState(editorState, {
                 tag: INITIALIZE_EDITOR_TAG,
             });
+
+            // Loading a state skips node transforms, so saved code stays
+            // uncoloured until marked dirty. The tags keep that from being
+            // saved or becoming an undo step.
+            editor.update(
+                () => {
+                    for (const node of $findCodeNodes()) {
+                        if (!node.getChildren().some($isCodeHighlightNode)) {
+                            node.markDirty();
+                        }
+                    }
+                },
+                { tag: [INITIALIZE_EDITOR_TAG, HISTORY_MERGE_TAG] },
+            );
 
             editor.focus(undefined, {
                 defaultSelection: "rootEnd",
