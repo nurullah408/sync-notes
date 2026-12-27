@@ -6,7 +6,7 @@ Vite + React 19 SPA: rich-text notes (Lexical), folders, and a sidebar tree.
 
 | Concern | Choice |
 | --- | --- |
-| Build | Vite 6 + TypeScript (project references) |
+| Build | Vite 8 + TypeScript (project references) |
 | Routing | TanStack Router, file-based (`src/routes`, `src/routeTree.gen.ts` is generated) |
 | Data | TanStack Query + thin `src/api/*.api.ts` functions |
 | UI state | zustand (`src/store/store.tsx`) — which modal is open, nothing server-owned |
@@ -16,15 +16,18 @@ Vite + React 19 SPA: rich-text notes (Lexical), folders, and a sidebar tree.
 
 ## Commands
 
+Run from the repository root.
+
 ```sh
 pnpm install
-pnpm dev:web:local      # http://localhost:5173, reads apps/web/.env
-pnpm typecheck          # tsc --noEmit for apps/web and apps/api
-pnpm build              # tsc -b && vite build
-pnpm lint               # eslint .  (must be clean)
+pnpm dev:web:local                      # http://localhost:5173, reads apps/web/.env
+pnpm --filter @sync-notes/web test      # Vitest + jsdom
+pnpm typecheck                          # shared, web, api and e2e
+pnpm --filter @sync-notes/web lint      # eslint . (must be clean)
+pnpm build:web                          # builds packages/shared, then tsc -b && vite build
 ```
 
-From the repo root the same scripts are `pnpm dev:web:local`, `pnpm build:web`, `pnpm typecheck`.
+`apps/web/.env` needs `VITE_BASE_URL`, the API's address (`http://localhost:3000` locally).
 
 ## Layout
 
@@ -67,3 +70,4 @@ proposal, not as a description of the current code.
 - [`AGENTS.md`](AGENTS.md) — conventions, guardrails, verification steps
 - [`docs/TODO-note-links-backlinks-subpages.md`](docs/TODO-note-links-backlinks-subpages.md) — internal links / backlinks design
 - [`docs/event-based-sync-plan.md`](docs/event-based-sync-plan.md) — proposed sync redesign
+- [`docs/TODO-note-properties.md`](docs/TODO-note-properties.md) — note properties design and open items

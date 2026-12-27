@@ -1,5 +1,12 @@
 # Event-Based Sync: Implementation Plan
 
+> **Status (December 2026): proposal, partly built. Not a description of the current code.**
+>
+> - The API has `POST /notes/sync/changes` (`apps/api/src/notes/sync.service.ts`). The web app
+>   does not call it; notes are saved through the REST API.
+> - Dexie has been removed from the web app, so "Current Architecture" and the Dexie steps below
+>   refer to code that no longer exists.
+
 > **Goal:** Replace the current timestamp-diffing sync model with an explicit change-log approach.  
 > Every mutation on notes/folders records a `ChangeRecord` in a dedicated IndexedDB table.  
 > The sync engine sends un-synced records as ordered operations to the backend and marks them as synced upon acknowledgment.

@@ -11,7 +11,8 @@ pnpm 11 workspace. Never use npm or yarn.
 
 ## Read first
 
-- `apps/web/**`: `apps/web/AGENTS.md` (not loaded automatically from the root)
+- `apps/web/**`: `apps/web/AGENTS.md` (not loaded at session start)
+- `apps/api/**`: `apps/api/AGENTS.md` (not loaded at session start)
 - Editor plugins or theme: `.agents/skills/editor-plugin/SKILL.md`
 - New design tokens: `.agents/skills/design-tokens/SKILL.md`
 - A new skill lives in `.agents/skills/<name>/` with a symlink in `.claude/skills/<name>`
