@@ -6,6 +6,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import { MOBILE_ICON_BUTTON, MOBILE_ROW } from "@/lib/mobile-ui";
 import { cn } from "@/lib/utils";
 import type { NoteItem } from "@/types/util-types/NoteItem";
 import { Link, useLocation } from "@tanstack/react-router";
@@ -50,7 +51,12 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
             }}
         >
             {editing ? (
-                <div className="flex-6 flex h-9 items-center gap-2 overflow-hidden">
+                <div
+                    className={cn(
+                        "flex-6 flex h-9 items-center gap-2 overflow-hidden",
+                        MOBILE_ROW,
+                    )}
+                >
                     {icon}
                     <RenameInput
                         name={note.title}
@@ -70,6 +76,7 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
                     asChild
                     className={cn(
                         "p-0 hover:bg-transparent hover:text-none",
+                        MOBILE_ROW,
                         active ? "bg-primary text-primary-foreground" : "",
                     )}
                 >
@@ -90,6 +97,7 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
                     aria-label={`Options for ${note.title}`}
                     className={cn(
                         "flex-0 rounded-md p-0.5 hover:bg-brand-500",
+                        MOBILE_ICON_BUTTON,
                         active ? "bg-primary text-primary-foreground" : "",
                     )}
                 >
@@ -103,12 +111,13 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
                 <DropdownMenuContent
                     align="start"
                     sideOffset={10}
+                    collisionPadding={8}
                     className="flex flex-col gap-2 rounded-lg"
                 >
                     <DropdownMenuItem asChild>
                         <Button
                             variant={"outline"}
-                            className="w-full rounded-sm"
+                            className={cn("w-full rounded-sm", MOBILE_ROW)}
                             onClick={() => onMoveNote(note.id)}
                         >
                             <Move className="size-4" />
@@ -119,7 +128,7 @@ export function NoteRow({ note, onDelete, onMoveNote }: NoteRowProps) {
                     <DropdownMenuItem asChild>
                         <Button
                             variant={"destructive"}
-                            className="w-full rounded-sm"
+                            className={cn("w-full rounded-sm", MOBILE_ROW)}
                             onClick={() => onDelete("note", note.id)}
                         >
                             <Trash className="size-4" />

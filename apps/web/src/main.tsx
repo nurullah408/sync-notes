@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { ThemeProvider } from "next-themes";
+import { AppThemeProvider } from "./components/AppThemeProvider";
 import "./index.css";
 import { App } from "./App";
 import { queryClient } from "./lib/query-client";
@@ -13,14 +13,9 @@ if (!rootElement.innerHTML) {
     root.render(
         <StrictMode>
             <QueryClientProvider client={queryClient}>
-                <ThemeProvider
-                    attribute="class"
-                    defaultTheme="system"
-                    enableSystem
-                    disableTransitionOnChange
-                >
+                <AppThemeProvider>
                     <App />
-                </ThemeProvider>
+                </AppThemeProvider>
             </QueryClientProvider>
         </StrictMode>,
     );

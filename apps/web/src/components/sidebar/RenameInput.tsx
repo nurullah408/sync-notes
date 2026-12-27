@@ -41,7 +41,7 @@ export function RenameInput({ name, label, onSave, onClose }: RenameInputProps) 
         <Input
             ref={inputRef}
             aria-label={label}
-            className="h-7 text-ellipsis"
+            className="h-7 text-ellipsis max-md:h-10"
             value={draft}
             onChange={(event) => setDraft(event.currentTarget.value)}
             onBlur={() => close(true)}

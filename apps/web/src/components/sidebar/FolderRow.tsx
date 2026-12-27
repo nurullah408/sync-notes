@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { useSidebarMutations } from "@/hooks/useSidebarMutations";
+import { MOBILE_ICON_BUTTON, MOBILE_ROW } from "@/lib/mobile-ui";
 import { cn } from "@/lib/utils";
 import type { FolderItem } from "@/types/util-types/FolderItem";
 import {
@@ -90,6 +91,7 @@ export function FolderRow({
                 asChild
                 className={cn(
                     "p-0 overflow-hidden hover:bg-transparent hover:text-none",
+                    MOBILE_ROW,
                 )}
             >
                 <div
@@ -103,7 +105,10 @@ export function FolderRow({
                         type="button"
                         aria-label={`${isOpen ? "Collapse" : "Expand"} ${folder.name}`}
                         aria-expanded={isOpen}
-                        className="group/toggle rounded-md p-1 transition-colors duration-(--duration-fast) ease-standard hover:bg-accent hover:text-accent-foreground"
+                        className={cn(
+                            "group/toggle rounded-md p-1 transition-colors duration-(--duration-fast) ease-standard hover:bg-accent hover:text-accent-foreground",
+                            MOBILE_ICON_BUTTON,
+                        )}
                         onClick={onToggleClick}
                         onDoubleClick={(event) => event.stopPropagation()}
                     >
@@ -145,6 +150,7 @@ export function FolderRow({
                     aria-label={`Options for ${folder.name}`}
                     className={cn(
                         "flex-0 rounded-md p-0.5 hover:bg-brand hover:text-brand-foreground",
+                        MOBILE_ICON_BUTTON,
                     )}
                 >
                     <Ellipsis className={cn("h-full size-4")} />
@@ -152,12 +158,13 @@ export function FolderRow({
                 <DropdownMenuContent
                     align="end"
                     sideOffset={10}
+                    collisionPadding={8}
                     className="flex flex-col gap-2 rounded-lg"
                 >
                     <DropdownMenuItem asChild>
                         <Button
                             variant={"outline"}
-                            className="w-full rounded-sm"
+                            className={cn("w-full rounded-sm", MOBILE_ROW)}
                             onClick={() => onAddNote(folder.id)}
                         >
                             <FilePlus className="size-4" />
@@ -168,7 +175,7 @@ export function FolderRow({
                     <DropdownMenuItem asChild>
                         <Button
                             variant={"destructive"}
-                            className="w-full rounded-sm"
+                            className={cn("w-full rounded-sm", MOBILE_ROW)}
                             onClick={() => onDelete("folder", folder.id)}
                         >
                             <Trash className="size-4" />

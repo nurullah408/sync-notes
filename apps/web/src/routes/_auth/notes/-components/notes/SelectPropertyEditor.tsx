@@ -59,7 +59,7 @@ export function OptionBadge({ option }: { option: SelectOption }) {
     return (
         <span
             className={cn(
-                "max-w-full truncate rounded-sm px-1.5 py-0.5 text-xs",
+                "max-w-full truncate rounded-sm px-1.5 py-0.5 text-xs max-md:text-base",
                 OPTION_COLOR_CLASSES[option.color],
             )}
         >
