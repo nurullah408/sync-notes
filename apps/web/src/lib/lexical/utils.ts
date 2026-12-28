@@ -15,6 +15,7 @@ import {
 import { $setBlocksType } from "@lexical/selection";
 import { $createHeadingNode, $createQuoteNode } from "@lexical/rich-text";
 import { $createCodeNode } from "@lexical/code";
+import { $addParagraphAfterCode } from "./code";
 
 export function getTextPreview(jsonSting: string, maxLength = 120): string {
     try {
@@ -130,6 +131,7 @@ export function transformBlock(
                     break;
                 case "code":
                     $setBlocksType(selection, () => $createCodeNode());
+                    $addParagraphAfterCode();
                     break;
             }
         },

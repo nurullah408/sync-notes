@@ -3,7 +3,9 @@ import {
     $createParagraphNode,
     $createRangeSelection,
     $getRoot,
+    $getSelection,
     $isElementNode,
+    $isRangeSelection,
     $setSelection,
     KEY_ENTER_COMMAND,
     UNDO_COMMAND,
@@ -17,6 +19,8 @@ import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Editor } from "./LexicalEditor";
+import { $isInCode } from "@/lib/lexical/code";
+import { transformBlock } from "@/lib/lexical/utils";
 
 type SerializedNode = {
     type: string;
@@ -128,6 +132,21 @@ function $firstBlock() {
     return block;
 }
 
+const blockTypes = (editor: LexicalEditor) =>
+    editor
+        .getEditorState()
+        .toJSON()
+        .root.children.map((node) => node.type);
+
+const isCaretInCode = (editor: LexicalEditor) =>
+    editor.getEditorState().read(() => {
+        const selection = $getSelection();
+        return (
+            $isRangeSelection(selection) &&
+            $isInCode(selection.anchor.getNode())
+        );
+    });
+
 /** Types one character in its own update, as the keyboard would. */
 async function type(editor: LexicalEditor, character: string) {
     await update(editor, () => {
@@ -224,6 +243,8 @@ describe("code blocks", () => {
         await press(editor);
 
         await waitFor(() => expect(codeBlock(editor)?.language).toBe("ts"));
+        expect(blockTypes(editor)).toEqual(["code", "paragraph"]);
+        expect(isCaretInCode(editor)).toBe(true);
     });
 
     it("should_leave_plain_text_when_turned_into_a_paragraph", async () => {
@@ -254,7 +275,34 @@ describe("code blocks", () => {
                 ?.children?.map((node) => node.text ?? "")
                 .join(""),
         ).toBe("keep me ");
+        expect(blockTypes(editor)).toEqual(["code", "paragraph"]);
+        expect(isCaretInCode(editor)).toBe(true);
     });
+
+    it.each([
+        ["nothing", [], ["code", "paragraph"]],
+        [
+            "a paragraph",
+            [element("paragraph", [text("next")])],
+            ["code", "paragraph"],
+        ],
+        ["a code block", [code("b")], ["code", "paragraph", "code"]],
+    ])(
+        "should_leave_one_paragraph_below_a_turned_block_followed_by_%s",
+        async (_what, following, expected) => {
+            const { editor } = await renderEditor(
+                doc(element("paragraph", [text("a")]), ...following),
+            );
+            const block = editor.getRootElement()!.firstElementChild;
+
+            await act(async () => {
+                transformBlock(editor, block as HTMLElement, "code");
+                await Promise.resolve();
+            });
+
+            await waitFor(() => expect(blockTypes(editor)).toEqual(expected));
+        },
+    );
 
     it.each([
         ["code", code("a = 1 "), false],

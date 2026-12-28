@@ -4,9 +4,14 @@ import {
     normalizeCodeLanguage,
     type CodeNode,
 } from "@lexical/code";
+import { CODE, type MultilineElementTransformer } from "@lexical/markdown";
 import {
+    $createParagraphNode,
     $getRoot,
+    $getSelection,
     $isElementNode,
+    $isParagraphNode,
+    $isRangeSelection,
     type ElementNode,
     type LexicalNode,
 } from "lexical";
@@ -40,3 +45,23 @@ export function $findCodeNodes(parent: ElementNode = $getRoot()): CodeNode[] {
 export function $isInCode(node: LexicalNode): boolean {
     return $isCodeNode(node) || $isCodeNode(node.getParent());
 }
+
+/** Leaves somewhere to type below the code block that was just made. */
+export function $addParagraphAfterCode(): void {
+    const selection = $getSelection();
+    if (!$isRangeSelection(selection)) return;
+    const node = selection.anchor.getNode();
+    const block = $isCodeNode(node) ? node : node.getParent();
+    if (!$isCodeNode(block) || $isParagraphNode(block.getNextSibling())) return;
+    block.insertAfter($createParagraphNode());
+}
+
+/** Lexical's ``` fence, plus the paragraph below. */
+export const CODE_FENCE: MultilineElementTransformer = {
+    ...CODE,
+    replace: (...args) => {
+        const result = CODE.replace(...args);
+        $addParagraphAfterCode();
+        return result;
+    },
+};
