@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { SlashMenuOption } from "@/lib/lexical/classes/SlashMenuOption";
 import { escapeRegExp } from "@/lib/lexical/utils";
+import { $addParagraphAfterCode } from "@/lib/lexical/code";
 
 export function SlashMenuPlugin() {
     const [editor] = useLexicalComposerContext();
@@ -207,6 +208,7 @@ export function SlashMenuPlugin() {
                                 $setBlocksType(selection, () =>
                                     $createCodeNode(),
                                 );
+                                $addParagraphAfterCode();
                             }
                         });
                     },
