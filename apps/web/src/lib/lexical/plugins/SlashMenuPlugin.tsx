@@ -13,6 +13,7 @@ import {
     $getSelection,
     $isRangeSelection,
     TextNode,
+    type LexicalEditor,
 } from "lexical";
 import {
     INSERT_CHECK_LIST_COMMAND,
@@ -21,8 +22,7 @@ import {
 } from "@lexical/list";
 import { INSERT_TABLE_COMMAND } from "@lexical/table";
 // React Imports
-import { useCallback, useLayoutEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useMemo, useState, type SyntheticEvent } from "react";
 import {
     CheckSquare,
     Code,
@@ -36,6 +36,11 @@ import {
     Table,
     Type,
 } from "lucide-react";
+import {
+    Popover,
+    PopoverAnchor,
+    PopoverContent,
+} from "@/components/ui/popover";
 import { SlashMenuOption } from "@/lib/lexical/classes/SlashMenuOption";
 import { escapeRegExp } from "@/lib/lexical/utils";
 import { $addParagraphAfterCode } from "@/lib/lexical/code";
@@ -264,6 +269,9 @@ export function SlashMenuPlugin() {
             onSelectOption={onSelectOption}
             triggerFn={checkForTriggerMatch}
             options={options}
+            // Lexical's empty anchor hangs below the caret. Left absolute, it
+            // makes the page scrollable and arrow keys scroll the app to it.
+            anchorClassName="fixed!"
             menuRenderFn={(
                 anchorElementRef,
                 { selectedIndex, selectOptionAndCleanUp, setHighlightedIndex },
@@ -284,6 +292,33 @@ export function SlashMenuPlugin() {
     );
 }
 
+const preventDefault = (event: Event | SyntheticEvent) => {
+    event.preventDefault();
+};
+
+function createCaretAnchor(editor: LexicalEditor, slashElement: HTMLElement) {
+    let line = new DOMRect();
+    return {
+        current: {
+            getBoundingClientRect: () => {
+                const selection = window.getSelection();
+                if (selection?.rangeCount) {
+                    const range = selection.getRangeAt(0);
+                    const rect = range.getBoundingClientRect();
+                    // Some browsers report an all-zero rect for a caret.
+                    if (
+                        rect.height &&
+                        editor.getRootElement()?.contains(range.startContainer)
+                    )
+                        line = rect;
+                }
+                const { left } = slashElement.getBoundingClientRect();
+                return new DOMRect(left, line.top, 0, line.height);
+            },
+        },
+    };
+}
+
 function SlashMenu({
     anchorElement,
     selectedIndex,
@@ -297,67 +332,45 @@ function SlashMenu({
     setHighlightedIndex: (index: number) => void;
     options: SlashMenuOption[];
 }) {
-    const [coords, setCoords] = useState({ top: 0, left: 0, ready: false });
-    useLayoutEffect(() => {
-        if (!anchorElement) return;
+    const [editor] = useLexicalComposerContext();
+    const [caretRef] = useState(() => createCaretAnchor(editor, anchorElement));
 
-        const updatePlacement = () => {
-            const rect = anchorElement.getBoundingClientRect();
-
-            if (rect.top === 0 && rect.left === 0) {
-                return;
-            }
-
-            setCoords({
-                top: rect.top + window.scrollY + 10,
-                left: rect.left + window.scrollX,
-                ready: true,
-            });
-        };
-
-        updatePlacement();
-        // Observe changes to the anchor element to update the menu position
-        const observer = new MutationObserver(updatePlacement);
-        observer.observe(anchorElement, {
-            attributes: true, // Observe attribute changes
-            childList: true, // Observe child list changes
-            subtree: true, // Observe subtree changes
-        });
-
-        return () => {
-            observer.disconnect();
-        };
-    }, [anchorElement]);
-
-    return createPortal(
-        <div
-            className="absolute z-50 overflow-auto border-2 rounded-xl border-accent bg-background text-sm shadow-lg max-w-45 max-h-45 p-1"
-            style={{
-                top: coords.ready ? coords.top : 0,
-                left: coords.ready ? coords.left : 0,
-                opacity: coords.ready ? 1 : 0,
-                visibility: coords.ready ? "visible" : "hidden",
-            }}
-        >
-            <ul>
-                {options.map((option, index) => {
-                    const isSelected = selectedIndex === index;
-                    return (
-                        <li
-                            key={option.key}
-                            ref={(el) => option.setRefElement(el)}
-                            role="option"
-                            aria-selected={isSelected}
-                            onMouseEnter={() => setHighlightedIndex(index)}
-                            onClick={() => selectOptionAndCleanUp(option)}
-                            className={`flex items-center gap-2 cursor-pointer rounded-md px-3 py-2 ${isSelected ? "bg-accent font-medium" : ""}`}
-                        >
-                            {option.icon && option.icon} {option.title}
-                        </li>
-                    );
-                })}
-            </ul>
-        </div>,
-        document.body,
+    return (
+        <Popover open>
+            <PopoverAnchor virtualRef={caretRef} />
+            <PopoverContent
+                role="presentation"
+                side="bottom"
+                align="start"
+                collisionPadding={8}
+                // A virtual anchor isn't inside the note's scroll container,
+                // so only measuring every frame follows its scrolling.
+                updatePositionStrategy="always"
+                // Typing, arrows and Enter stay with the editor.
+                onOpenAutoFocus={preventDefault}
+                onCloseAutoFocus={preventDefault}
+                onMouseDown={preventDefault}
+                className="block max-h-[min(--spacing(45),var(--radix-popover-content-available-height))] min-w-30 max-w-50 overflow-auto rounded-xl border-2 border-accent bg-background p-1 text-foreground shadow-lg ring-0"
+            >
+                <ul>
+                    {options.map((option, index) => {
+                        const isSelected = selectedIndex === index;
+                        return (
+                            <li
+                                key={option.key}
+                                ref={(el) => option.setRefElement(el)}
+                                role="option"
+                                aria-selected={isSelected}
+                                onMouseEnter={() => setHighlightedIndex(index)}
+                                onClick={() => selectOptionAndCleanUp(option)}
+                                className={`flex items-center gap-2 cursor-pointer rounded-md px-3 py-2 ${isSelected ? "bg-accent font-medium" : ""}`}
+                            >
+                                {option.icon && option.icon} {option.title}
+                            </li>
+                        );
+                    })}
+                </ul>
+            </PopoverContent>
+        </Popover>
     );
 }
