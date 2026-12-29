@@ -266,8 +266,9 @@ describe("code blocks", () => {
         );
         await type(editor, "/");
 
-        // jsdom has no layout, so the menu stays hidden and nameless to roles.
-        await userEvent.click(await screen.findByText("Code Block"));
+        await userEvent.click(
+            await screen.findByRole("option", { name: "Code Block" }),
+        );
 
         await waitFor(() => expect(codeBlock(editor)).toBeDefined());
         expect(
